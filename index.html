@@ -394,6 +394,7 @@
             </div>
 
             <div id="userWatermark" class="watermark-antigravacao top-36 left-4"></div>
+            <div id="userWatermarkFixo" style="position: absolute; bottom: 9%; left: 50%; transform: translateX(-50%); opacity: 0.28; pointer-events: none; z-index: 25; font-size: 12px; font-weight: 700; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); white-space: nowrap; user-select: none;"></div>
 
           <div id="controlesNetflix" class="controles-imersivos oculto absolute inset-0 flex items-center justify-center gap-8 sm:gap-16 md:gap-36 z-30 pointer-events-none">
               <button onclick="pularTempo(-10); event.stopPropagation();" title="Retroceder 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full text-white flex flex-col items-center justify-center shadow-lg">
@@ -424,6 +425,9 @@
             <button id="btnSairFullscreen" onclick="alternarTelaCheia(); event.stopPropagation();" class="controles-imersivos hidden absolute top-30 right-4 bg-black/80 hover:bg-black text-white border border-gray-700/80 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
               <i class="fa-solid fa-compress"></i> Sair da Tela Cheia
             </button>
+            <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="controles-imersivos hidden absolute top-30 left-4 bg-black/80 hover:bg-black text-amber-400 border border-amber-500/40 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
+          <i class="fa-solid fa-rotate"></i> Girar Tela
+        </button>
 
             <div id="avisoPlay" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center text-center p-3 cursor-pointer z-20" onclick="iniciarReproducaoImediata()">
               <i class="fa-solid fa-play-circle text-4xl text-amber-500 mb-2 transition hover:scale-110"></i>
@@ -578,6 +582,10 @@ async function verificarAssinaturaVIP(idUsuario) {
       }
      wm.style.opacity = "0.38";
       wm.innerText = textoIdentificador;
+      const wmFixo = document.getElementById("userWatermarkFixo");
+    if (wmFixo) {
+      wmFixo.innerText = textoIdentificador;
+    }
 
       const posicoes = [
         { top: "16px", left: "16px", right: "auto", bottom: "auto" },
@@ -761,6 +769,7 @@ async function verificarAssinaturaVIP(idUsuario) {
       
       const overlay = document.getElementById("overlayEpisodio");
       const btnSair = document.getElementById("btnSairFullscreen");
+      const btnGirar = document.getElementById("btnGirarTela");
       const controlesNetflix = document.getElementById("controlesNetflix");
 
       overlay.classList.remove("oculto");
@@ -768,6 +777,7 @@ async function verificarAssinaturaVIP(idUsuario) {
 
       if (isFullscreen) {
         btnSair.classList.remove("oculto");
+        if (btnGirar) btnGirar.classList.remove("oculto");
       }
 
       if (timerOcultarControles) clearTimeout(timerOcultarControles);
@@ -778,6 +788,7 @@ async function verificarAssinaturaVIP(idUsuario) {
           controlesNetflix.classList.add("oculto");
           if (isFullscreen) {
             btnSair.classList.add("oculto");
+            if (btnGirar) btnGirar.classList.add("oculto");
           }
         }, 3000);
       }
@@ -1370,30 +1381,93 @@ if (!usuarioIsVip) {
       renderizarContinuarAssistindo();
     }
 
-    function alternarTelaCheia() {
+  let telaGiradaManual = false;
+
+    async function alternarTelaCheia() {
       const container = document.getElementById("videoContainer");
       const btnSair = document.getElementById("btnSairFullscreen");
+      const btnGirar = document.getElementById("btnGirarTela");
 
       isFullscreen = !isFullscreen;
 
       if (isFullscreen) {
-        if (videoEl.requestFullscreen) {
-          videoEl.requestFullscreen().catch(() => {});
-        } else if (videoEl.webkitEnterFullscreen) {
-          videoEl.webkitEnterFullscreen();
+        if (tg?.expand) tg.expand();
+        if (tg?.requestFullscreen) {
+          try { tg.requestFullscreen(); } catch (e) {}
+        }
+        if (container.requestFullscreen) {
+          container.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+        } else if (container.webkitRequestFullscreen) {
+          container.webkitRequestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.unlock) {
+          try { screen.orientation.unlock(); } catch (e) {}
         }
 
         container.classList.add("video-fullscreen-mode");
-        btnSair.classList.remove("hidden");
+        btnSair.classList.remove("hidden", "oculto");
         btnSair.classList.add("flex");
-        btnSair.classList.remove("oculto");
+        if (btnGirar) {
+          btnGirar.classList.remove("hidden", "oculto");
+          btnGirar.classList.add("flex");
+        }
       } else {
-        if (document.exitFullscreen) {
+        telaGiradaManual = false;
+        container.style.transform = "";
+        container.style.width = "";
+        container.style.height = "";
+        container.style.position = "";
+        container.style.top = "";
+        container.style.left = "";
+
+        if (tg?.exitFullscreen) {
+          try { tg.exitFullscreen(); } catch (e) {}
+        }
+        if (document.fullscreenElement && document.exitFullscreen) {
           document.exitFullscreen().catch(() => {});
         }
+        if (screen.orientation && screen.orientation.unlock) {
+          try { screen.orientation.unlock(); } catch (e) {}
+        }
+
         container.classList.remove("video-fullscreen-mode");
         btnSair.classList.add("hidden");
         btnSair.classList.remove("flex");
+        if (btnGirar) {
+          btnGirar.classList.add("hidden");
+          btnGirar.classList.remove("flex");
+        }
+      }
+      mostrarControlesImersivos();
+    }
+
+    async function girarTelaManual() {
+      const container = document.getElementById("videoContainer");
+      telaGiradaManual = !telaGiradaManual;
+
+      if (screen.orientation && screen.orientation.lock) {
+        try {
+          await screen.orientation.lock(telaGiradaManual ? "landscape" : "portrait");
+          mostrarControlesImersivos();
+          return;
+        } catch (e) {}
+      }
+
+      if (telaGiradaManual) {
+        container.style.position = "fixed";
+        container.style.top = "50%";
+        container.style.left = "50%";
+        container.style.width = "100vh";
+        container.style.height = "100vw";
+        container.style.transform = "translate(-50%, -50%) rotate(90deg)";
+        container.style.zIndex = "99999";
+      } else {
+        container.style.position = "";
+        container.style.top = "";
+        container.style.left = "";
+        container.style.width = "";
+        container.style.height = "";
+        container.style.transform = "";
       }
       mostrarControlesImersivos();
     }
