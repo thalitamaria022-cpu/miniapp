@@ -792,9 +792,12 @@ if (!idFinal) return false;
 
         const data = await res.json();
         
-        if (data.usuario && typeof data.usuario.is_vip !== 'undefined') {
-          usuarioIsVip = !!data.usuario.is_vip;
-        }
+       if (data.usuario && typeof data.usuario.is_vip !== 'undefined') {
+  usuarioIsVip = !!data.usuario.is_vip;
+}
+if (!usuarioIsVip) {
+  usuarioIsVip = await verificarAssinaturaVIP();
+}
         
         if (data.config) {
           if (data.config.titulo_app) document.getElementById("appTitulo").innerText = data.config.titulo_app;
