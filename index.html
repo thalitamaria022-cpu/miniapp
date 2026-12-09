@@ -493,14 +493,12 @@
     }
 
     const urlParams = new URLSearchParams(window.location.search);
-    // Configuração do Supabase para validação de assinaturas VIP
-const SUPABASE_URL = "https://plxldjjvufchgxnxhsvl.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBseGxkamp2dWZjaGd4bnhoc3ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDAzNTQ5MTMsImV4cCI6MjA1NTkzMDkxM30.b5d0rBdLZxOE6UhHl54hkjH0EmyvkziWA91D94voLlU";
-
+   
 async function verificarAssinaturaVIP(idUsuario) {
-    if (!idUsuario) return false;
+   const idFinal = idUsuario || window.Telegram?.WebApp?.initDataUnsafe?.user?.id || new URLSearchParams(window.location.search).get('uid');
+if (!idFinal) return false;
     try {
-        const url = `${SUPABASE_URL}/rest/v1/assinaturas?user_id=eq.${idUsuario}&status=eq.ativo&select=user_id,status`;
+        const url = `${SUPABASE_URL}/rest/v1/assinaturas?user_id=eq.${idFinal}&status=eq.ativo&select=user_id,status`;
         
         const resposta = await fetch(url, {
             headers: {
