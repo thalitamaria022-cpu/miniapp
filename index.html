@@ -1161,17 +1161,19 @@ if (!idFinal) return false;
           const isAtivo = (index === indiceEpAtual);
           const bloqueado = (ep.is_vip && !usuarioIsVip);
 
-          let textoTag = "ASSISTIR";
-          let estiloTag = "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
+         let textoTag = "ASSISTIR";
+        let estiloTag = "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
 
-          if (isAtivo) {
-            textoTag = "TOCANDO AGORA";
-            estiloTag = "text-amber-400 border-amber-400/40";
-          } else if (bloqueado) {
-            textoTag = `<i class="fa-solid fa-lock text-[9px] mr-1"></i> VIP`;
-            estiloTag = "text-amber-400 bg-amber-500/10 border-amber-500/30";
-          }
-
+        if (isAtivo) {
+          textoTag = "TOCANDO AGORA";
+          estiloTag = "text-amber-400 border-amber-400/40";
+        } else if (bloqueado) {
+          textoTag = `<i class="fa-solid fa-lock text-[9px] mr-1"></i> VIP`;
+          estiloTag = "text-amber-400 bg-amber-500/10 border-amber-500/30";
+        } else if (ep.is_vip) {
+          textoTag = `<i class="fa-solid fa-lock-open text-[9px] mr-1"></i> ASSISTIR`;
+          estiloTag = "text-emerald-400 bg-emerald-500/10 border-emerald-500/30";
+        }
           const item = document.createElement("div");
           item.id = `ep-item-${index}`;
           item.className = `p-2.5 rounded-lg border flex items-center justify-between cursor-pointer active:scale-98 transition hover:border-amber-500/50 ${
