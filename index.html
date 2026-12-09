@@ -500,8 +500,7 @@ const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 async function verificarAssinaturaVIP(idUsuario) {
     if (!idUsuario) return false;
     try {
-        const agora = new Date().toISOString();
-        const url = `${SUPABASE_URL}/rest/v1/assinaturas?user_id=eq.${idUsuario}&data_vencimento=gt.${agora}&select=user_id`;
+        const url = `${SUPABASE_URL}/rest/v1/assinaturas?user_id=eq.${idUsuario}&status=eq.ativo&select=user_id,status`;
         
         const resposta = await fetch(url, {
             headers: {
@@ -509,13 +508,19 @@ async function verificarAssinaturaVIP(idUsuario) {
                 "Authorization": `Bearer ${SUPABASE_KEY}`
             }
         });
-        
+
+        if (!resposta.ok) {
+            console.error("Erro na consulta Supabase:", resposta.status);
+            return false;
+        }
+
         const dados = await resposta.json();
         return Array.isArray(dados) && dados.length > 0;
     } catch (erro) {
-        console.error("Erro ao validar assinatura:", erro);
+        console.error("Falha ao validar assinatura:", erro);
         return false;
     }
+}
 }
     const userId = tg?.initDataUnsafe?.user?.id || urlParams.get('uid') || '';
     const telegramInitData = tg?.initData || '';
