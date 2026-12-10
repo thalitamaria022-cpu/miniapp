@@ -141,6 +141,7 @@
     }
 
     /* Modo Cinema no Telegram */
+    /* Modo Cinema no Telegram */
     .video-fullscreen-mode {
       position: fixed !important;
       inset: 0 !important;
@@ -158,6 +159,21 @@
       width: 100% !important;
       height: auto !important;
       max-height: 100vh !important;
+    }
+    .video-fullscreen-mode.tela-girada {
+      inset: auto !important;
+      top: 50% !important;
+      left: 50% !important;
+      width: 100vh !important;
+      height: 100vw !important;
+      max-height: 100vw !important;
+      transform: translate(-50%, -50%) rotate(90deg) !important;
+      transform-origin: center center !important;
+    }
+    .video-fullscreen-mode.tela-girada video {
+      width: 100% !important;
+      height: 100% !important;
+      max-height: 100vw !important;
       object-fit: contain !important;
     }
 
@@ -394,7 +410,7 @@
             </div>
 
             <div id="userWatermark" class="watermark-antigravacao top-36 left-4"></div>
-            <div id="userWatermarkFixo" style="position: absolute; bottom: 9%; left: 50%; transform: translateX(-50%); opacity: 0.28; pointer-events: none; z-index: 25; font-size: 12px; font-weight: 700; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); white-space: nowrap; user-select: none;"></div>
+           <div id="userWatermarkFixo" style="position: absolute; left: 50%; transform: translateX(-50%); opacity: 0.38; pointer-events: none; z-index: 25; font-size: 14px; font-weight: 700; color: #ffffff; text-shadow: 0 1px 3px rgba(0,0,0,0.9); white-space: nowrap; user-select: none;"></div>
 
           <div id="controlesNetflix" class="controles-imersivos oculto absolute inset-0 flex items-center justify-center gap-8 sm:gap-16 md:gap-36 z-30 pointer-events-none">
               <button onclick="pularTempo(-10); event.stopPropagation();" title="Retroceder 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full text-white flex flex-col items-center justify-center shadow-lg">
@@ -585,6 +601,7 @@ async function verificarAssinaturaVIP(idUsuario) {
       const wmFixo = document.getElementById("userWatermarkFixo");
     if (wmFixo) {
       wmFixo.innerText = textoIdentificador;
+      posicionarWatermarkLegenda();
     }
 
       const posicoes = [
@@ -1381,7 +1398,32 @@ if (!usuarioIsVip) {
       renderizarContinuarAssistindo();
     }
 
-  let telaGiradaManual = false;
+let telaGiradaManual = false;
+
+    function posicionarWatermarkLegenda() {
+      const wmFixo = document.getElementById("userWatermarkFixo");
+      const videoEl = document.getElementById("player");
+      const container = document.getElementById("videoContainer");
+      if (!wmFixo || !videoEl || !container) return;
+
+      const contW = telaGiradaManual ? window.innerHeight : container.clientWidth;
+      const contH = telaGiradaManual ? window.innerWidth : container.clientHeight;
+      if (!contW || !contH) return;
+
+      const vidW = videoEl.videoWidth || 16;
+      const vidH = videoEl.videoHeight || 9;
+      const ratio = vidW / vidH;
+
+      let renderH = contW / ratio;
+      if (renderH > contH) renderH = contH;
+
+      const barraInferior = (contH - renderH) / 2;
+      const offsetLegenda = barraInferior + (renderH * 0.11);
+      wmFixo.style.bottom = `${Math.round(offsetLegenda)}px`;
+    }
+
+    window.addEventListener("resize", posicionarWatermarkLegenda);
+    document.getElementById("player")?.addEventListener("loadedmetadata", posicionarWatermarkLegenda);
 
     async function alternarTelaCheia() {
       const container = document.getElementById("videoContainer");
@@ -1413,12 +1455,7 @@ if (!usuarioIsVip) {
         }
       } else {
         telaGiradaManual = false;
-        container.style.transform = "";
-        container.style.width = "";
-        container.style.height = "";
-        container.style.position = "";
-        container.style.top = "";
-        container.style.left = "";
+        container.classList.remove("tela-girada", "video-fullscreen-mode");
 
         if (tg?.exitFullscreen) {
           try { tg.exitFullscreen(); } catch (e) {}
@@ -1430,7 +1467,6 @@ if (!usuarioIsVip) {
           try { screen.orientation.unlock(); } catch (e) {}
         }
 
-        container.classList.remove("video-fullscreen-mode");
         btnSair.classList.add("hidden");
         btnSair.classList.remove("flex");
         if (btnGirar) {
@@ -1438,6 +1474,7 @@ if (!usuarioIsVip) {
           btnGirar.classList.remove("flex");
         }
       }
+      setTimeout(posicionarWatermarkLegenda, 80);
       mostrarControlesImersivos();
     }
 
@@ -1448,30 +1485,20 @@ if (!usuarioIsVip) {
       if (screen.orientation && screen.orientation.lock) {
         try {
           await screen.orientation.lock(telaGiradaManual ? "landscape" : "portrait");
+          setTimeout(posicionarWatermarkLegenda, 120);
           mostrarControlesImersivos();
           return;
         } catch (e) {}
       }
 
       if (telaGiradaManual) {
-        container.style.position = "fixed";
-        container.style.top = "50%";
-        container.style.left = "50%";
-        container.style.width = "100vh";
-        container.style.height = "100vw";
-        container.style.transform = "translate(-50%, -50%) rotate(90deg)";
-        container.style.zIndex = "99999";
+        container.classList.add("tela-girada");
       } else {
-        container.style.position = "";
-        container.style.top = "";
-        container.style.left = "";
-        container.style.width = "";
-        container.style.height = "";
-        container.style.transform = "";
+        container.classList.remove("tela-girada");
       }
+      setTimeout(posicionarWatermarkLegenda, 80);
       mostrarControlesImersivos();
     }
-
 function abrirVip() {
   if (tg) tg.openTelegramLink("https://t.me/SeriestrcNV_bot");
   else window.open("https://t.me/SeriestrcNV_bot", "_blank");
