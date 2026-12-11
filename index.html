@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Séries Turcas NV</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+ <script src="https://telegram.org/js/telegram-web-app.js?59"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- TRAVA EXCLUSIVA PARA BANIDOS -->
 <script>
@@ -1574,12 +1574,15 @@ let telaGiradaManual = false;
       const container = document.getElementById("videoContainer");
       telaGiradaManual = !telaGiradaManual;
 
-      if (tg?.requestFullscreen) {
+     if (tg) {
+      try { tg.expand(); } catch (e) {}
+      if (tg.requestFullscreen) {
         try { tg.requestFullscreen(); } catch (e) {}
       }
-      if (!document.fullscreenElement && container.requestFullscreen) {
-        try { await container.requestFullscreen({ navigationUI: "hide" }); } catch (e) {}
-      }
+    }
+    if (!document.fullscreenElement && container.requestFullscreen) {
+      try { await container.requestFullscreen({ navigationUI: "hide" }); } catch (e) {}
+    }
 
       if (screen.orientation && screen.orientation.lock) {
         try {
