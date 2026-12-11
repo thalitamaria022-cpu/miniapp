@@ -176,40 +176,47 @@
       max-height: 100vw !important;
      object-fit: contain !important;
     }
-    .video-fullscreen-mode .watermark-antigravacao,
+   .video-fullscreen-mode .watermark-antigravacao,
     .video-fullscreen-mode.tela-girada .watermark-antigravacao {
       font-size: clamp(16px, 2vw, 30px) !important;
     }
-      
-/* Oculta o título, episódio e HD na vista inicial (vídeo pequeno) */
-#overlayEpisodio {
-    display: none !important;
-}
 
-/* Exibe e ajusta a posição do cabeçalho SOMENTE em ecrã inteiro */
-:fullscreen #overlayEpisodio,
-:-webkit-full-screen #overlayEpisodio,
-.fullscreen #overlayEpisodio,
-:has(#btnSairFullscreen:not(.hidden)) #overlayEpisodio {
-    display: flex !important;
-    padding-top: 90px !important;
-}
+    /* ID Fixo maior APENAS na horizontal (.tela-girada) */
+    .video-fullscreen-mode.tela-girada #userWatermarkFixo {
+      font-size: clamp(20px, 3.2vh, 28px) !important;
+      bottom: 14px !important;
+    }
 
-/* Ajusta a posição do botão Sair da Tela Cheia */
-:fullscreen #btnSairFullscreen,
-:-webkit-full-screen #btnSairFullscreen,
-.fullscreen #btnSairFullscreen,
-:has(#btnSairFullscreen:not(.hidden)) #btnSairFullscreen {
-    top: 90px !important;
-}
+    /* Na tela inicial pequena: mostra só o ID fixo (evita sobreposição) e oculta cabeçalho */
+    #overlayEpisodio,
+    .video-fullscreen-mode.tela-girada #overlayEpisodio {
+      display: none !important;
+    }
 
-/* Barra de progresso no rodapé em ecrã inteiro */
-:fullscreen #blocoBotoesNavegacao,
-:-webkit-full-screen #blocoBotoesNavegacao,
-.fullscreen #blocoBotoesNavegacao {
-    bottom: 0 !important;
-    padding-bottom: 12px !important;
-}
+    /* Na tela cheia vertical: exibe cabeçalho limpo SOMENTE quando controles não estiverem ocultos */
+    .video-fullscreen-mode:not(.tela-girada) #overlayEpisodio:not(.oculto) {
+      display: flex !important;
+      padding-top: 90px !important;
+      background: transparent !important;
+    }
+
+    /* Posição do botão Sair da Tela Cheia na vertical */
+    .video-fullscreen-mode:not(.tela-girada) #btnSairFullscreen {
+      top: 90px !important;
+    }
+
+    /* Na horizontal: esconde os botões de 10s para deixar só o essencial (Play/Pause, Girar, Sair) */
+    .video-fullscreen-mode.tela-girada #controlesNetflix button[onclick*="pularTempo"] {
+      display: none !important;
+    }
+
+    /* Barra de progresso no rodapé em ecrã inteiro */
+    :fullscreen #blocoBotoesNavegacao,
+    :-webkit-full-screen #blocoBotoesNavegacao,
+    .fullscreen #blocoBotoesNavegacao {
+      bottom: 0 !important;
+      padding-bottom: 12px !important;
+    }
     /* Marca d'água Anti-Gravação: Sem Sombra, Translúcida e Grande no PC */
     .watermark-antigravacao {
       position: absolute;
@@ -405,7 +412,7 @@
               <p class="text-gray-400 text-[10px] mt-1 max-w-xs">Retorne para a tela do catálogo para continuar assistindo.</p>
             </div>
 
-            <div id="userWatermark" class="watermark-antigravacao top-36 left-4"></div>
+            <div id="userWatermark" class="watermark-antigravacao hidden top-36 left-4"></div>
            <div id="userWatermarkFixo" style="position: absolute; left: 50%; transform: translateX(-50%); opacity: 0.18; pointer-events: none; z-index: 25; font-size: clamp(14px, 1.5vw, 24px); font-weight: 700; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.65); white-space: nowrap; user-select: none;"></div>
           <div id="controlesNetflix" class="controles-imersivos oculto absolute inset-0 flex items-center justify-center gap-8 sm:gap-16 md:gap-36 z-30 pointer-events-none">
               <button onclick="pularTempo(-10); event.stopPropagation();" title="Retroceder 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full text-white flex flex-col items-center justify-center shadow-lg">
@@ -423,7 +430,7 @@
               </button>
             </div>
 
-         <div id="overlayEpisodio" class="controles-imersivos oculto absolute top-0 left-0 right-0 pt-30 px-4 pb-3 bg-gradient-to-b from-black/90 via-black/40 to-transparent flex items-center justify-between pointer-events-none z-30">
+         <div id="overlayEpisodio" class="controles-imersivos oculto absolute top-0 left-0 right-0 pt-30 px-4 pb-3 flex items-center justify-between pointer-events-none z-30">
     <div class="flex flex-col">
         <span id="overlaySerieNome" class="text-[10px] uppercase font-extrabold tracking-wider text-amber-400 drop-shadow"></span>
         <span id="overlayEpNome" class="text-xs sm:text-sm font-bold text-white drop-shadow"></span>
@@ -433,10 +440,10 @@
     </span>
 </div>
 
-            <button id="btnSairFullscreen" onclick="alternarTelaCheia(); event.stopPropagation();" class="controles-imersivos hidden absolute top-30 right-4 bg-black/80 hover:bg-black text-white border border-gray-700/80 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
+<button id="btnSairFullscreen" onclick="alternarTelaCheia(); event.stopPropagation();" class="controles-imersivos oculto hidden absolute top-30 right-4 bg-black/60 hover:bg-black/80 text-white border border-gray-700/80 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
               <i class="fa-solid fa-compress"></i> Sair da Tela Cheia
             </button>
-            <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="controles-imersivos hidden absolute top-30 left-4 bg-black/80 hover:bg-black text-amber-400 border border-amber-500/40 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
+         <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="controles-imersivos oculto hidden absolute top-30 left-4 bg-black/60 hover:bg-black/80 text-amber-400 border border-amber-500/40 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
           <i class="fa-solid fa-rotate"></i> Girar Tela
         </button>
 
