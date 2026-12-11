@@ -181,13 +181,15 @@
       font-size: clamp(16px, 2vw, 30px) !important;
     }
 
-    /* ID Fixo maior APENAS na horizontal (.tela-girada) */
+    /* ID Fixo maior APENAS na horizontal (.tela-girada) e posicionado na 1ª linha da legenda */
     .video-fullscreen-mode.tela-girada #userWatermarkFixo {
-      font-size: clamp(20px, 3.2vh, 28px) !important;
-      bottom: 14px !important;
+      font-size: clamp(20px, 3.4vh, 28px) !important;
+      bottom: 12.5% !important;
+      top: auto !important;
+      opacity: 0.24 !important;
     }
 
-    /* Na tela inicial pequena: mostra só o ID fixo (evita sobreposição) e oculta cabeçalho */
+    /* Na tela inicial pequena e na horizontal: oculta cabeçalho do título */
     #overlayEpisodio,
     .video-fullscreen-mode.tela-girada #overlayEpisodio {
       display: none !important;
@@ -200,12 +202,50 @@
       background: transparent !important;
     }
 
-    /* Posição do botão Sair da Tela Cheia na vertical */
-    .video-fullscreen-mode:not(.tela-girada) #btnSairFullscreen {
-      top: 90px !important;
+    /* Garantir que Girar Tela e Sair da Tela Cheia sumam quando tiverem a classe .oculto */
+    #btnSairFullscreen.oculto,
+    #btnGirarTela.oculto {
+      display: none !important;
     }
 
-    /* Na horizontal: esconde os botões de 10s para deixar só o essencial (Play/Pause, Girar, Sair) */
+    /* Posição do botão Sair da Tela Cheia na vertical */
+    .video-fullscreen-mode:not(.tela-girada) #btnSairFullscreen:not(.oculto) {
+      display: inline-flex !important;
+      top: 90px !important;
+      right: 16px !important;
+    }
+
+    /* Botão Girar Tela discreto no canto inferior direito na vertical */
+    .video-fullscreen-mode:not(.tela-girada) #btnGirarTela:not(.oculto) {
+      display: inline-flex !important;
+      top: auto !important;
+      bottom: 24% !important;
+      left: auto !important;
+      right: 16px !important;
+      padding: 5px 10px !important;
+      font-size: 11px !important;
+      opacity: 0.85 !important;
+    }
+
+    /* Horizontal (.tela-girada): botões alinhados lado a lado no canto superior direito */
+    .video-fullscreen-mode.tela-girada #btnGirarTela:not(.oculto),
+    .video-fullscreen-mode.tela-girada #btnSairFullscreen:not(.oculto) {
+      display: inline-flex !important;
+      top: 16px !important;
+      bottom: auto !important;
+      padding: 6px 12px !important;
+      font-size: 11px !important;
+    }
+    .video-fullscreen-mode.tela-girada #btnGirarTela:not(.oculto) {
+      left: auto !important;
+      right: 158px !important;
+    }
+    .video-fullscreen-mode.tela-girada #btnSairFullscreen:not(.oculto) {
+      left: auto !important;
+      right: 16px !important;
+    }
+
+    /* Na horizontal: esconde os botões de 10s para deixar só o essencial */
     .video-fullscreen-mode.tela-girada #controlesNetflix button[onclick*="pularTempo"] {
       display: none !important;
     }
@@ -1484,6 +1524,13 @@ let telaGiradaManual = false;
       const container = document.getElementById("videoContainer");
       telaGiradaManual = !telaGiradaManual;
 
+      if (tg?.requestFullscreen) {
+        try { tg.requestFullscreen(); } catch (e) {}
+      }
+      if (!document.fullscreenElement && container.requestFullscreen) {
+        try { await container.requestFullscreen({ navigationUI: "hide" }); } catch (e) {}
+      }
+
       if (screen.orientation && screen.orientation.lock) {
         try {
           await screen.orientation.lock(telaGiradaManual ? "landscape" : "portrait");
@@ -1501,12 +1548,36 @@ let telaGiradaManual = false;
       setTimeout(posicionarWatermarkLegenda, 80);
       mostrarControlesImersivos();
     }
-function abrirVip() {
-  if (tg) tg.openTelegramLink("https://t.me/SeriestrcNV_bot");
-  else window.open("https://t.me/SeriestrcNV_bot", "_blank");
-}
+
+    function abrirVip() {
+      if (tg) tg.openTelegramLink("https://t.me/SeriestrcNV_bot");
+      else window.open("https://t.me/SeriestrcNV_bot", "_blank");
+    }
+
+    function iniciarCicloIdFlutuante() {
+      const wm = document.getElementById("userWatermark");
+      if (!wm) return;
+      setInterval(() => {
+        const video = document.getElementById("videoPlayer");
+        const emTelaCheia = document.getElementById("videoContainer")?.classList.contains("video-fullscreen-mode");
+        if (!video || video.paused || !emTelaCheia) {
+          wm.classList.add("hidden");
+          return;
+        }
+        const topPct = Math.floor(Math.random() * 45) + 12;
+        const leftPct = Math.floor(Math.random() * 55) + 10;
+        wm.style.top = topPct + "%";
+        wm.style.left = leftPct + "%";
+        wm.classList.remove("hidden");
+        setTimeout(() => {
+          wm.classList.add("hidden");
+        }, 3500);
+      }, 50000);
+    }
 
     iniciarMarcaDagua();
+    iniciarCicloIdFlutuante();
+
     buscarCatalogo();
   </script>
 </body>
