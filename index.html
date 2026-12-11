@@ -12,9 +12,13 @@
   const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBseGxkamp2dWZjaGd4bnhoc3ZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc0OTkzMzQsImV4cCI6MjEwMzA3NTMzNH0.UKtqZG-0gZVZeJduvN66Vh0tHSziMsCQM4WkmDCGoKQ";
 
 (async function barrarApenasBanidos() {
-  const tg = window.Telegram?.WebApp;
-  if (!tg) return;
-  tg.ready();
+      const tg = window.Telegram?.WebApp;
+      if (!tg) return;
+      tg.ready();
+      try { tg.expand(); } catch (e) {}
+      if (typeof tg.requestFullscreen === "function") {
+        try { tg.requestFullscreen(); } catch (e) {}
+      }
 
   const userId = tg.initDataUnsafe?.user?.id;
   if (!userId) return; // Permite abrir caso não detecte ID (testes ou navegador)
