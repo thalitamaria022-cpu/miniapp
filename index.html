@@ -238,6 +238,23 @@
         right: auto !important;
       }
     }
+    /* ID Flutuante na horizontal do celular (.tela-girada) */
+    .video-fullscreen-mode.tela-girada #userWatermark {
+      font-size: clamp(16px, 2.6vh, 22px) !important;
+      opacity: 0.32 !important;
+    }
+
+    /* ID Flutuante em Tablet e Computador (telas largas a partir de 768px) */
+    @media (min-width: 768px) {
+      #userWatermark {
+        font-size: clamp(20px, 2vw, 30px) !important;
+        opacity: 0.32 !important;
+      }
+      .video-fullscreen-mode #userWatermark {
+        font-size: clamp(30px, 2.8vw, 44px) !important;
+        opacity: 0.34 !important;
+      }
+    }
 
     /* Botão Girar Tela discreto no canto inferior direito na vertical */
     .video-fullscreen-mode:not(.tela-girada) #btnGirarTela:not(.oculto) {
@@ -1587,13 +1604,12 @@ let telaGiradaManual = false;
       else window.open("https://t.me/SeriestrcNV_bot", "_blank");
     }
 
-    function iniciarCicloIdFlutuante() {
+   function iniciarCicloIdFlutuante() {
       const wm = document.getElementById("userWatermark");
       if (!wm) return;
       setInterval(() => {
         const video = document.getElementById("videoPlayer");
-        const emTelaCheia = document.getElementById("videoContainer")?.classList.contains("video-fullscreen-mode");
-        if (!video || video.paused || !emTelaCheia) {
+        if (!video || video.paused) {
           wm.classList.add("hidden");
           return;
         }
@@ -1605,7 +1621,7 @@ let telaGiradaManual = false;
         setTimeout(() => {
           wm.classList.add("hidden");
         }, 3500);
-      }, 50000);
+      }, 90000);
     }
 
     iniciarMarcaDagua();
