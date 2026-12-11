@@ -500,35 +500,26 @@
           <source id="playerSrc" src="" type="video/mp4">
         </video>
 
-       <!-- Barra de controles personalizada (minutagem à direita) -->
-        <div id="barraControlesCustom"
-             onclick="event.stopPropagation()"
-             style="bottom: 0px;"
-             class="controles-imersivos oculto absolute left-0 right-0 z-40 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pt-4 pb-2 flex flex-col gap-1">
-          <!-- Linha do tempo -->
-          <input id="barraProgressoVideo"
-                 type="range"
-                 min="0"
-                 max="100"
-                 value="0"
-                 step="0.1"
-                 class="w-full h-1 bg-white/30 rounded-lg appearance-none cursor-pointer accent-amber-400">
-     <!-- Botões e minutagem à direita -->
-          <div class="flex items-center justify-between text-white select-none pt-0.5">
-            <div class="flex items-center gap-4">
-              <button type="button" onclick="alternarPlayPause()" class="p-1.5 hover:text-amber-400 transition" aria-label="Reproduzir ou pausar">
-                <i id="iconePlayPauseBarra" class="fa-solid fa-play text-lg sm:text-xl"></i>
-              </button>
-              <button type="button" onclick="alternarMudoVideo()" class="p-1.5 hover:text-amber-400 transition" aria-label="Ativar ou desativar som">
-                <i id="iconeSomBarra" class="fa-solid fa-volume-high text-lg sm:text-xl"></i>
-              </button>
-            </div>
+       <!-- Barra de controles personalizada (colada no rodapé do vídeo, sem sombra) -->
+          <div id="barraControlesCustom"
+            onclick="event.stopPropagation()"
+            style="bottom: 0px;"
+            class="controles-imersivos oculto absolute left-0 right-0 z-40 px-3 pb-1.5 pt-1 flex flex-col gap-0.5 pointer-events-auto">
+            <!-- Linha do tempo -->
+            <input id="barraProgressoVideo"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              step="0.1"
+              class="w-full h-1 bg-white/35 rounded-lg appearance-none cursor-pointer accent-amber-400">
             <!-- Minutagem posicionada no lado direito -->
-            <span id="minutagemVideoDireita" class="font-mono text-sm sm:text-base font-semibold tracking-tight text-white">
-              0:00 / 0:00
-            </span>
+            <div class="flex items-center justify-end text-white select-none">
+              <span id="minutagemVideoDireita" class="font-mono text-xs sm:text-sm font-semibold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                0:00 / 0:00
+              </span>
+            </div>
           </div>
-        </div>
             <div id="cortinaProtecaoGravacao">
               <i class="fa-solid fa-shield-halved text-amber-500 text-3xl mb-2"></i>
               <p class="text-white font-bold text-xs">Reprodução Protegida</p>
@@ -537,21 +528,21 @@
 
             <div id="userWatermark" class="watermark-antigravacao hidden top-36 left-4"></div>
            <div id="userWatermarkFixo" style="position: absolute; left: 50%; transform: translateX(-50%); opacity: 0.18; pointer-events: none; z-index: 25; font-size: clamp(14px, 1.5vw, 24px); font-weight: 700; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.65); white-space: nowrap; user-select: none;"></div>
-          <div id="controlesNetflix" class="controles-imersivos oculto absolute inset-0 flex items-center justify-center gap-8 sm:gap-16 md:gap-36 z-30 pointer-events-none">
-              <button onclick="pularTempo(-10); event.stopPropagation();" title="Retroceder 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full text-white flex flex-col items-center justify-center shadow-lg">
-                <i class="fa-solid fa-rotate-left text-sm sm:text-base"></i>
-                <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
-              </button>
+         <div id="controlesNetflix" class="controles-imersivos oculto absolute inset-0 flex items-center justify-center gap-10 sm:gap-16 md:gap-24 z-30 pointer-events-none">
+            <button onclick="pularTempo(-10); event.stopPropagation();" title="Retroceder 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/60 border border-white/25 text-white flex flex-col items-center justify-center shadow-lg">
+              <i class="fa-solid fa-rotate-left text-sm sm:text-base"></i>
+              <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
+            </button>
 
-             <button onclick="alternarPlayPause(); event.stopPropagation();" id="btnPlayPauseCentral" title="Play / Pausar" style="opacity: 0.65 !important;" class="pointer-events-auto btn-skip-netflix
-                <i id="iconePlayPauseCentral" class="fa-solid fa-play ml-0.5"></i>
-              </button>
+            <button onclick="alternarPlayPause(); event.stopPropagation();" id="btnPlayPauseCentral" title="Play / Pausar" style="display: flex !important; opacity: 1 !important;" class="pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/65 border border-white/30 text-white text-xl sm:text-2xl flex items-center justify-center shadow-lg">
+              <i id="iconePlayPauseCentral" class="fa-solid fa-play ml-0.5"></i>
+            </button>
 
-              <button onclick="pularTempo(10); event.stopPropagation();" title="Avançar 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full text-white flex flex-col items-center justify-center shadow-lg">
-                <i class="fa-solid fa-rotate-right text-sm sm:text-base"></i>
-                <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
-              </button>
-            </div>
+            <button onclick="pularTempo(10); event.stopPropagation();" title="Avançar 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/60 border border-white/25 text-white flex flex-col items-center justify-center shadow-lg">
+              <i class="fa-solid fa-rotate-right text-sm sm:text-base"></i>
+              <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
+            </button>
+          </div>
 
          <div id="overlayEpisodio" class="controles-imersivos oculto absolute top-0 left-0 right-0 pt-30 px-4 pb-3 flex items-center justify-between pointer-events-none z-30">
     <div class="flex flex-col">
@@ -563,12 +554,14 @@
     </span>
 </div>
 
-<button id="btnSairFullscreen" onclick="alternarTelaCheia(); event.stopPropagation();" class="controles-imersivos oculto hidden absolute top-30 right-4 bg-black/60 hover:bg-black/80 text-white border border-gray-700/80 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
+<div id="grupoBotoesFullscreen" class="controles-imersivos oculto hidden absolute top-10 right-4 z-40 flex items-center gap-2 pointer-events-auto">
+            <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="hidden bg-black/65 border border-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
+              <i class="fa-solid fa-rotate"></i> Girar Tela
+            </button>
+            <button id="btnSairFullscreen" onclick="alternarTelaCheia(); event.stopPropagation();" class="hidden bg-black/65 border border-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
               <i class="fa-solid fa-compress"></i> Sair da Tela Cheia
             </button>
-         <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="controles-imersivos oculto hidden absolute top-30 left-4 bg-black/60 hover:bg-black/80 text-amber-400 border border-amber-500/40 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
-          <i class="fa-solid fa-rotate"></i> Girar Tela
-        </button>
+          </div>
 
             <div id="avisoPlay" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center text-center p-3 cursor-pointer z-20" onclick="iniciarReproducaoImediata()">
               <i class="fa-solid fa-play-circle text-4xl text-amber-500 mb-2 transition hover:scale-110"></i>
@@ -901,11 +894,22 @@ async function verificarAssinaturaVIP(idUsuario) {
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
 
-    function acionarInteracaoTela() {
-      mostrarControlesImersivos();
-      resetarTimerControles();
-    }
-
+   function acionarInteracaoTela() {
+   const controlesNetflix = document.getElementById("controlesNetflix");
+   const estaVisivel = controlesNetflix && !controlesNetflix.classList.contains("oculto");
+   if (estaVisivel) {
+     if (timerOcultarControles) clearTimeout(timerOcultarControles);
+     document.getElementById("overlayEpisodio")?.classList.add("oculto");
+     controlesNetflix.classList.add("oculto");
+     document.getElementById("barraControlesCustom")?.classList.add("oculto");
+     document.getElementById("grupoBotoesFullscreen")?.classList.add("oculto");
+     document.getElementById("btnSairFullscreen")?.classList.add("oculto");
+     document.getElementById("btnGirarTela")?.classList.add("oculto");
+     return;
+   }
+   mostrarControlesImersivos();
+   resetarTimerControles();
+ }
     function mostrarControlesImersivos(manterFixo = false) {
       if (indiceEpAtual === -1) return;
       
@@ -923,6 +927,7 @@ async function verificarAssinaturaVIP(idUsuario) {
  }
 
       if (isFullscreen) {
+        document.getElementById("grupoBotoesFullscreen")?.classList.remove("oculto");
         btnSair.classList.remove("oculto");
         if (btnGirar) btnGirar.classList.remove("oculto");
       }
@@ -934,6 +939,7 @@ async function verificarAssinaturaVIP(idUsuario) {
           overlay.classList.add("oculto");
           controlesNetflix.classList.add("oculto");
           if (barraCustom) barraCustom.classList.add("oculto");
+          document.getElementById("grupoBotoesFullscreen")?.classList.add("oculto");
           if (isFullscreen) {
             btnSair.classList.add("oculto");
             if (btnGirar) btnGirar.classList.add("oculto");
@@ -1555,7 +1561,7 @@ let telaGiradaManual = false;
   wmFixo.style.setProperty("bottom", `${Math.round(offsetLegenda)}px`, "important");
   const barraCustom = document.getElementById("barraControlesCustom");
   if (barraCustom) {
-    barraCustom.style.bottom = `${Math.round(barraInferior)}px`;
+    barraCustom.style.setProperty("bottom", `${Math.round(barraInferior)}px`, "important");
   }
 }
     window.addEventListener("resize", posicionarWatermarkLegenda);
