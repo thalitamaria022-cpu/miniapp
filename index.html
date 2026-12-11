@@ -913,9 +913,14 @@ async function verificarAssinaturaVIP(idUsuario) {
       const btnSair = document.getElementById("btnSairFullscreen");
       const btnGirar = document.getElementById("btnGirarTela");
       const controlesNetflix = document.getElementById("controlesNetflix");
+      const barraCustom = document.getElementById("barraControlesCustom");
 
       overlay.classList.remove("oculto");
       controlesNetflix.classList.remove("oculto");
+      if (barraCustom) {
+   barraCustom.classList.remove("oculto");
+   posicionarWatermarkLegenda();
+ }
 
       if (isFullscreen) {
         btnSair.classList.remove("oculto");
@@ -928,6 +933,7 @@ async function verificarAssinaturaVIP(idUsuario) {
         timerOcultarControles = setTimeout(() => {
           overlay.classList.add("oculto");
           controlesNetflix.classList.add("oculto");
+          if (barraCustom) barraCustom.classList.add("oculto");
           if (isFullscreen) {
             btnSair.classList.add("oculto");
             if (btnGirar) btnGirar.classList.add("oculto");
