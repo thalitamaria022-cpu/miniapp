@@ -181,32 +181,56 @@
       font-size: clamp(16px, 2vw, 30px) !important;
     }
 
-  /* ID Fixo maior APENAS na horizontal (.tela-girada) e alinhado atrás da 1ª linha da legenda */
+ /* ID Fixo na horizontal do celular (.tela-girada): um pouco menor e na 1ª linha da legenda */
     .video-fullscreen-mode.tela-girada #userWatermarkFixo {
-      font-size: clamp(20px, 3.4vh, 28px) !important;
+      font-size: clamp(15px, 2.5vh, 20px) !important;
       bottom: 9.2% !important;
       top: auto !important;
       opacity: 0.24 !important;
     }
 
-    /* Na tela inicial pequena e na horizontal: oculta cabeçalho do título */
+    /* Na tela inicial pequena e na horizontal do celular: oculta cabeçalho do título */
     #overlayEpisodio,
     .video-fullscreen-mode.tela-girada #overlayEpisodio {
       display: none !important;
     }
 
-    /* Na tela cheia vertical: exibe cabeçalho limpo SOMENTE quando controles não estiverem ocultos */
-    .video-fullscreen-mode:not(.tela-girada) #overlayEpisodio:not(.oculto) {
-      display: flex !important;
-      padding-top: 90px !important;
-      background: transparent !important;
+    /* Na tela cheia vertical (celular): exibe cabeçalho limpo SOMENTE quando controles não estiverem ocultos */
+    @media (max-width: 767px) {
+      .video-fullscreen-mode:not(.tela-girada) #overlayEpisodio:not(.oculto) {
+        display: flex !important;
+        padding-top: 90px !important;
+        background: transparent !important;
+      }
+      .video-fullscreen-mode:not(.tela-girada) #btnSairFullscreen:not(.oculto) {
+        display: inline-flex !important;
+        top: 90px !important;
+        right: 16px !important;
+      }
     }
 
-    /* Posição do botão Sair da Tela Cheia na vertical */
-    .video-fullscreen-mode:not(.tela-girada) #btnSairFullscreen:not(.oculto) {
-      display: inline-flex !important;
-      top: 90px !important;
-      right: 16px !important;
+    /* Tablet e Computador (telas largas a partir de 768px) */
+    @media (min-width: 768px) {
+      #userWatermarkFixo {
+        font-size: clamp(18px, 1.8vw, 26px) !important;
+        opacity: 0.25 !important;
+      }
+      .video-fullscreen-mode #userWatermarkFixo {
+        font-size: clamp(24px, 2.3vw, 34px) !important;
+        bottom: 9.2% !important;
+        opacity: 0.26 !important;
+      }
+      /* Esconde Girar Tela e título no PC/tablet, e tira Sair da Tela Cheia de cima do selo */
+      #btnGirarTela,
+      .video-fullscreen-mode #overlayEpisodio {
+        display: none !important;
+      }
+      .video-fullscreen-mode #btnSairFullscreen:not(.oculto) {
+        display: inline-flex !important;
+        top: 48px !important;
+        left: 16px !important;
+        right: auto !important;
+      }
     }
 
     /* Botão Girar Tela discreto no canto inferior direito na vertical */
