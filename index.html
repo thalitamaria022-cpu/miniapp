@@ -181,10 +181,10 @@
       font-size: clamp(16px, 2vw, 30px) !important;
     }
 
-    /* ID Fixo maior APENAS na horizontal (.tela-girada) e posicionado na 1ª linha da legenda */
+  /* ID Fixo maior APENAS na horizontal (.tela-girada) e alinhado atrás da 1ª linha da legenda */
     .video-fullscreen-mode.tela-girada #userWatermarkFixo {
       font-size: clamp(20px, 3.4vh, 28px) !important;
-      bottom: 12.5% !important;
+      bottom: 9.2% !important;
       top: auto !important;
       opacity: 0.24 !important;
     }
@@ -200,12 +200,6 @@
       display: flex !important;
       padding-top: 90px !important;
       background: transparent !important;
-    }
-
-    /* Garantir que Girar Tela e Sair da Tela Cheia sumam quando tiverem a classe .oculto */
-    #btnSairFullscreen.oculto,
-    #btnGirarTela.oculto {
-      display: none !important;
     }
 
     /* Posição do botão Sair da Tela Cheia na vertical */
@@ -243,6 +237,15 @@
     .video-fullscreen-mode.tela-girada #btnSairFullscreen:not(.oculto) {
       left: auto !important;
       right: 16px !important;
+    }
+
+    /* REGRA MÁXIMA: Quando controles estiverem ocultos, AMBOS os botões somem sempre */
+    .controles-imersivos.oculto,
+    #btnSairFullscreen.oculto,
+    #btnGirarTela.oculto {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     /* Na horizontal: esconde os botões de 10s para deixar só o essencial */
