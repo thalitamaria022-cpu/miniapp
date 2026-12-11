@@ -496,14 +496,15 @@
           disablePictureInPicture
           class="w-full h-full object-contain pointer-events-auto"
           oncontextmenu="return false;"
-          onclick="alternarPlayPausar()">
+          onclick="alternarPlayPause()">
           <source id="playerSrc" src="" type="video/mp4">
         </video>
 
-        <!-- Barra de controles personalizada (minutagem à direita) -->
+       <!-- Barra de controles personalizada (minutagem à direita) -->
         <div id="barraControlesCustom"
              onclick="event.stopPropagation()"
-             class="absolute bottom-0 left-0 right-0 z-30 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pt-6 pb-2.5 flex flex-col gap-1.5 transition-opacity duration-300">
+             style="bottom: 0px;"
+             class="controles-imersivos oculto absolute left-0 right-0 z-40 bg-gradient-to-t from-black/85 via-black/45 to-transparent px-3 pt-4 pb-2 flex flex-col gap-1">
           <!-- Linha do tempo -->
           <input id="barraProgressoVideo"
                  type="range"
@@ -511,11 +512,11 @@
                  max="100"
                  value="0"
                  step="0.1"
-                 class="w-full h-1.5 bg-white/30 rounded-lg appearance-none cursor-pointer accent-amber-400">
+                 class="w-full h-1 bg-white/30 rounded-lg appearance-none cursor-pointer accent-amber-400">
           <!-- Botões e minutagem à direita -->
           <div class="flex items-center justify-between text-white text-xs select-none">
             <div class="flex items-center gap-3">
-              <button type="button" onclick="alternarPlayPausar()" class="p-1 hover:text-amber-400 transition" aria-label="Reproduzir ou pausar">
+              <button type="button" onclick="alternarPlayPause()" class="p-1 hover:text-amber-400 transition" aria-label="Reproduzir ou pausar">
                 <i id="iconePlayPauseBarra" class="fa-solid fa-play text-sm"></i>
               </button>
               <button type="button" onclick="alternarMudoVideo()" class="p-1 hover:text-amber-400 transition" aria-label="Ativar ou desativar som">
@@ -523,12 +524,11 @@
               </button>
             </div>
             <!-- Minutagem posicionada no lado direito -->
-            <span id="minutagemVideoDireita" class="font-mono text-[11px] sm:text-xs tracking-tight text-white/95 bg-black/40 px-2 py-0.5 rounded">
+            <span id="minutagemVideoDireita" class="font-mono text-[11px] sm:text-xs tracking-tight text-white/95">
               0:00 / 0:00
             </span>
           </div>
         </div>
-
             <div id="cortinaProtecaoGravacao">
               <i class="fa-solid fa-shield-halved text-amber-500 text-3xl mb-2"></i>
               <p class="text-white font-bold text-xs">Reprodução Protegida</p>
@@ -1542,11 +1542,16 @@ let telaGiradaManual = false;
       let renderH = contW / ratio;
       if (renderH > contH) renderH = contH;
 
-     const barraInferior = (contH - renderH) / 2;
-  const ehTablet = window.innerWidth >= 768 && window.innerWidth < 1280;
-  const fatorAltura = ehTablet ? 0.165 : 0.11;
+   const barraInferior = Math.max(0, (contH - renderH) / 2);
+  const ehTablet = ("ontouchstart" in window || navigator.maxTouchPoints > 0) && Math.max(window.innerWidth, window.innerHeight) >= 900;
+  const fatorAltura = ehTablet ? 0.22 : 0.11;
   const offsetLegenda = barraInferior + (renderH * fatorAltura);
   wmFixo.style.bottom = `${Math.round(offsetLegenda)}px`;
+
+  const barraCustom = document.getElementById("barraControlesCustom");
+  if (barraCustom) {
+    barraCustom.style.bottom = `${Math.round(barraInferior)}px`;
+  }
 }
     window.addEventListener("resize", posicionarWatermarkLegenda);
     document.getElementById("player")?.addEventListener("loadedmetadata", posicionarWatermarkLegenda);
@@ -1662,7 +1667,7 @@ let telaGiradaManual = false;
     iniciarCicloIdFlutuante();
 
     buscarCatalogo();
-    // Controles personalizados do player (minutagem à direita)
+   // Controles personalizados do player (minutagem à direita)
   function formatarTempoVideo(segundos) {
     if (!isFinite(segundos) || segundos < 0) return "0:00";
     const h = Math.floor(segundos / 3600);
@@ -1671,16 +1676,6 @@ let telaGiradaManual = false;
     const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
     const ss = String(s).padStart(2, "0");
     return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-  }
-
-  function alternarPlayPausar() {
-    const vid = document.getElementById("player");
-    if (!vid) return;
-    if (vid.paused) {
-      vid.play().catch(() => {});
-    } else {
-      vid.pause();
-    }
   }
 
   function alternarMudoVideo() {
@@ -1698,23 +1693,7 @@ let telaGiradaManual = false;
     const barra = document.getElementById("barraProgressoVideo");
     const tempoTxt = document.getElementById("minutagemVideoDireita");
     const iconePlay = document.getElementById("iconePlayPauseBarra");
-    const barraControles = document.getElementById("barraControlesCustom");
     if (!vid || !barra || !tempoTxt) return;
-
-    let timerOcultarBarra = null;
-
-    const mostrarBarraTemporaria = () => {
-      if (!barraControles) return;
-      barraControles.style.opacity = "1";
-      barraControles.style.pointerEvents = "auto";
-      clearTimeout(timerOcultarBarra);
-      if (!vid.paused) {
-        timerOcultarBarra = setTimeout(() => {
-          barraControles.style.opacity = "0";
-          barraControles.style.pointerEvents = "none";
-        }, 3500);
-      }
-    };
 
     const atualizarInterfaceTempo = () => {
       const atual = vid.currentTime || 0;
@@ -1723,25 +1702,22 @@ let telaGiradaManual = false;
       if (total > 0) {
         barra.value = (atual / total) * 100;
       }
+      posicionarWatermarkLegenda();
     };
 
     vid.addEventListener("loadedmetadata", atualizarInterfaceTempo);
     vid.addEventListener("timeupdate", atualizarInterfaceTempo);
     vid.addEventListener("play", () => {
       if (iconePlay) iconePlay.className = "fa-solid fa-pause text-sm";
-      mostrarBarraTemporaria();
     });
     vid.addEventListener("pause", () => {
       if (iconePlay) iconePlay.className = "fa-solid fa-play text-sm";
-      mostrarBarraTemporaria();
     });
-    vid.addEventListener("click", mostrarBarraTemporaria);
 
     barra.addEventListener("input", () => {
       if (vid.duration > 0) {
         vid.currentTime = (Number(barra.value) / 100) * vid.duration;
       }
-      mostrarBarraTemporaria();
     });
   })();
   </script>
