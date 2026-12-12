@@ -223,12 +223,16 @@
       .video-fullscreen-mode #overlayEpisodio {
         display: none !important;
       }
-      .video-fullscreen-mode #btnSairFullscreen:not(.oculto) {
-        display: inline-flex !important;
-        top: 48px !important;
-        left: 16px !important;
-        right: auto !important;
-      }
+     }
+
+    .video-fullscreen-mode #btnSairFullscreen:not(.oculto),
+    .video-fullscreen-mode.tela-girada #btnSairFullscreen:not(.oculto) {
+      display: inline-flex !important;
+      position: fixed !important;
+      top: 52px !important;
+      left: 16px !important;
+      right: auto !important;
+      z-index: 99999 !important;
     }
     /* ID Flutuante na horizontal do celular (.tela-girada) */
     .video-fullscreen-mode.tela-girada #userWatermark {
@@ -270,11 +274,7 @@
       left: auto !important;
       right: 158px !important;
     }
-    .video-fullscreen-mode.tela-girada #btnSairFullscreen:not(.oculto) {
-      left: auto !important;
-      right: 16px !important;
-    }
-
+   
     /* REGRA MÁXIMA: Quando controles estiverem ocultos, AMBOS os botões somem sempre */
     .controles-imersivos.oculto,
     #btnSairFullscreen.oculto,
@@ -1516,30 +1516,21 @@ if (!usuarioIsVip) {
 
 let telaGiradaManual = false;
 
-    function posicionarWatermarkLegenda() {
-      const wmFixo = document.getElementById("userWatermarkFixo");
-      const videoEl = document.getElementById("player");
-      const container = document.getElementById("videoContainer");
-      if (!wmFixo || !videoEl || !container) return;
+   let renderH = contW / ratio;
+  if (renderH > contH) renderH = contH;
+  const renderW = renderH * ratio;
 
-      const contW = telaGiradaManual ? window.innerHeight : container.clientWidth;
-      const contH = telaGiradaManual ? window.innerWidth : container.clientHeight;
-      if (!contW || !contH) return;
-
-      const vidW = videoEl.videoWidth || 16;
-      const vidH = videoEl.videoHeight || 9;
-      const ratio = vidW / vidH;
-
-      let renderH = contW / ratio;
-      if (renderH > contH) renderH = contH;
-
- const barraInferior = Math.max(0, (contH - renderH) / 2);
+  const barraInferior = Math.max(0, (contH - renderH) / 2);
   const menorLado = Math.min(window.screen.width, window.screen.height);
   const ehTablet = ("ontouchstart" in window || navigator.maxTouchPoints > 0) && menorLado >= 550;
-  const fatorAltura = ehTablet ? 0.165 : 0.11;
+
+  const tamanhoIdeal = Math.round(Math.max(13, Math.min(renderW * 0.022, 26)));
+  const fatorAltura = ehTablet ? 0.165 : 0.115;
   const offsetLegenda = barraInferior + (renderH * fatorAltura);
-  wmFixo.style.setProperty("font-size", ehTablet ? "17px" : "13px", "important");
+
+  wmFixo.style.setProperty("font-size", `${tamanhoIdeal}px`, "important");
   wmFixo.style.setProperty("bottom", `${Math.round(offsetLegenda)}px`, "important");
+
   const barraCustom = document.getElementById("barraControlesCustom");
   if (barraCustom) {
     barraCustom.style.setProperty("bottom", `${Math.round(barraInferior)}px`, "important");
