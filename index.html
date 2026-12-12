@@ -384,15 +384,9 @@
   .border-gray-800, .border-gray-700, .border-slate-800, .border-slate-700, [class*="border-[#"] {
     border-color: #222226 !important;
   }
-/* Desloca a linha de avanço da esquerda para a direita sem criar barra customizada */
-video::-webkit-media-controls-enclosure {
-  padding-left: 0px !important;
-  padding-right: 14px !important;
-  box-sizing: border-box !important;
-}
+/* Joga a minutagem para a direita em qualquer orientação */
 video::-webkit-media-controls-timeline {
   order: 1 !important;
-  margin-left: 68px !important;
 }
 video::-webkit-media-controls-current-time-display,
 video::-webkit-media-controls-time-remaining-display {
@@ -404,6 +398,18 @@ video::-webkit-media-controls-volume-slider,
 video::-webkit-media-controls-fullscreen-button {
   order: 3 !important;
   margin-right: 4px !important;
+}
+
+/* Aplica o recuo lateral apenas na horizontal (landscape) */
+@media (orientation: landscape) {
+  video::-webkit-media-controls-enclosure {
+    padding-left: 0px !important;
+    padding-right: 14px !important;
+    box-sizing: border-box !important;
+  }
+  video::-webkit-media-controls-timeline {
+    margin-left: 68px !important;
+  }
 }
 </style>
 </head>
