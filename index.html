@@ -185,14 +185,6 @@
       font-size: clamp(16px, 2vw, 30px) !important;
     }
 
-/* ID Fixo na horizontal do celular (.tela-girada): tamanho aumentado um pouco e na 1ª linha da legenda */
-    .video-fullscreen-mode.tela-girada #userWatermarkFixo {
-      font-size: clamp(17px, 2.9vh, 23px) !important;
-      bottom: 9.2% !important;
-      top: auto !important;
-      opacity: 0.25 !important;
-    }
-
     /* Na tela inicial pequena e na horizontal do celular: oculta cabeçalho do título */
     #overlayEpisodio,
     .video-fullscreen-mode.tela-girada #overlayEpisodio {
@@ -220,11 +212,7 @@
         bottom: 11.5% !important;
         opacity: 0.26 !important;
       }
-     .video-fullscreen-mode #userWatermarkFixo {
-        font-size: clamp(38px, 3.5vw, 54px) !important;
-        bottom: 10.6% !important;
-        opacity: 0.20 !important;
-      }
+      
       /* Esconde Girar Tela e título no PC/tablet, e tira Sair da Tela Cheia de cima do selo */
       #btnGirarTela,
       #btnGirarTela:not(.oculto),
@@ -260,16 +248,13 @@
       }
     }
 
-    /* Botão Girar Tela discreto no canto inferior direito na vertical */
+   /* Botão Girar Tela visível na vertical (tela inicial e ecrã inteiro) */
+    #btnGirarTela:not(.oculto),
     .video-fullscreen-mode:not(.tela-girada) #btnGirarTela:not(.oculto) {
       display: inline-flex !important;
-      top: auto !important;
-      bottom: 24% !important;
-      left: auto !important;
-      right: 16px !important;
       padding: 5px 10px !important;
       font-size: 11px !important;
-      opacity: 0.85 !important;
+      opacity: 0.9 !important;
     }
 
     /* Horizontal (.tela-girada): botões alinhados lado a lado no canto superior direito */
@@ -297,11 +282,6 @@
       display: none !important;
       opacity: 0 !important;
       pointer-events: none !important;
-    }
-
-    /* Na horizontal: esconde os botões de 10s para deixar só o essencial */
-    .video-fullscreen-mode.tela-girada #controlesNetflix button[onclick*="pularTempo"] {
-      display: none !important;
     }
 
     /* Barra de progresso no rodapé em ecrã inteiro */
@@ -500,11 +480,17 @@
           <source id="playerSrc" src="" type="video/mp4">
         </video>
 
-       <!-- Barra de controles personalizada (colada no rodapé do vídeo, sem sombra) -->
+       <!-- Barra de controles personalizada (minutagem acima da linha de avanço) -->
           <div id="barraControlesCustom"
             onclick="event.stopPropagation()"
             style="bottom: 0px;"
-            class="controles-imersivos oculto absolute left-0 right-0 z-40 px-3 pb-1.5 pt-1 flex flex-col gap-0.5 pointer-events-auto">
+            class="controles-imersivos oculto absolute left-0 right-0 z-40 px-3 pb-2 pt-1 flex flex-col gap-1 pointer-events-auto">
+            <!-- Minutagem posicionada acima da linha, no lado direito -->
+            <div class="flex items-center justify-end text-white select-none">
+              <span id="minutagemVideoDireita" class="font-mono text-xs sm:text-sm font-semibold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                0:00 / 0:00
+              </span>
+            </div>
             <!-- Linha do tempo -->
             <input id="barraProgressoVideo"
               type="range"
@@ -513,12 +499,6 @@
               value="0"
               step="0.1"
               class="w-full h-1 bg-white/35 rounded-lg appearance-none cursor-pointer accent-amber-400">
-            <!-- Minutagem posicionada no lado direito -->
-            <div class="flex items-center justify-end text-white select-none">
-              <span id="minutagemVideoDireita" class="font-mono text-xs sm:text-sm font-semibold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                0:00 / 0:00
-              </span>
-            </div>
           </div>
             <div id="cortinaProtecaoGravacao">
               <i class="fa-solid fa-shield-halved text-amber-500 text-3xl mb-2"></i>
@@ -554,7 +534,7 @@
     </span>
 </div>
 
-<div id="grupoBotoesFullscreen" class="controles-imersivos oculto hidden absolute top-10 right-4 z-40 flex items-center gap-2 pointer-events-auto">
+<div id="grupoBotoesFullscreen" class="controles-imersivos oculto absolute top-10 right-4 z-40 flex items-center gap-2 pointer-events-auto">
             <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="hidden bg-black/65 border border-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
               <i class="fa-solid fa-rotate"></i> Girar Tela
             </button>
@@ -926,10 +906,9 @@ async function verificarAssinaturaVIP(idUsuario) {
    posicionarWatermarkLegenda();
  }
 
+     document.getElementById("grupoBotoesFullscreen")?.classList.remove("oculto");
       if (isFullscreen) {
-        document.getElementById("grupoBotoesFullscreen")?.classList.remove("oculto");
         btnSair.classList.remove("oculto");
-        if (btnGirar) btnGirar.classList.remove("oculto");
       }
 
       if (timerOcultarControles) clearTimeout(timerOcultarControles);
@@ -1554,10 +1533,12 @@ let telaGiradaManual = false;
       let renderH = contW / ratio;
       if (renderH > contH) renderH = contH;
 
-  const barraInferior = Math.max(0, (contH - renderH) / 2);
-  const ehTablet = ("ontouchstart" in window || navigator.maxTouchPoints > 0) && contW >= 600;
-  const fatorAltura = ehTablet ? 0.21 : 0.11;
+ const barraInferior = Math.max(0, (contH - renderH) / 2);
+  const menorLado = Math.min(window.screen.width, window.screen.height);
+  const ehTablet = ("ontouchstart" in window || navigator.maxTouchPoints > 0) && menorLado >= 550;
+  const fatorAltura = ehTablet ? 0.165 : 0.11;
   const offsetLegenda = barraInferior + (renderH * fatorAltura);
+  wmFixo.style.setProperty("font-size", ehTablet ? "17px" : "13px", "important");
   wmFixo.style.setProperty("bottom", `${Math.round(offsetLegenda)}px`, "important");
   const barraCustom = document.getElementById("barraControlesCustom");
   if (barraCustom) {
