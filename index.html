@@ -612,10 +612,10 @@
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) { 
-      tg.expand(); 
-      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-      if (tg.requestFullscreen) tg.requestFullscreen();
-      tg.ready(); 
+     try { tg.expand(); } catch (e) {}
+    try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
+    try { if (tg.requestFullscreen) tg.requestFullscreen(); } catch (e) {}
+    try { tg.ready(); } catch (e) {}
 
       if (tg.BackButton) {
         tg.BackButton.onClick(() => {
