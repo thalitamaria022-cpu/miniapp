@@ -1516,6 +1516,20 @@ if (!usuarioIsVip) {
 
 let telaGiradaManual = false;
 
+  function posicionarWatermarkLegenda() {
+    const wmFixo = document.getElementById("userWatermarkFixo");
+    const videoEl = document.getElementById("player");
+    const container = document.getElementById("videoContainer");
+    if (!wmFixo || !videoEl || !container) return;
+
+    const contW = telaGiradaManual ? window.innerHeight : container.clientWidth;
+    const contH = telaGiradaManual ? window.innerWidth : container.clientHeight;
+    if (!contW || !contH) return;
+
+    const vidW = videoEl.videoWidth || 16;
+    const vidH = videoEl.videoHeight || 9;
+    const ratio = vidW / vidH;
+
    let renderH = contW / ratio;
   if (renderH > contH) renderH = contH;
   const renderW = renderH * ratio;
