@@ -384,15 +384,13 @@
   .border-gray-800, .border-gray-700, .border-slate-800, .border-slate-700, [class*="border-[#"] {
     border-color: #222226 !important;
   }
-/* Desloca a linha de avanço da esquerda para a direita sem criar barra customizada */
+/* Joga a minutagem do player nativo para a direita sem criar barra customizada */
 video::-webkit-media-controls-enclosure {
-  padding-left: 0px !important;
-  padding-right: 14px !important;
+  padding-right: 28px !important;
   box-sizing: border-box !important;
 }
 video::-webkit-media-controls-timeline {
   order: 1 !important;
-  margin-left: 68px !important;
 }
 video::-webkit-media-controls-current-time-display,
 video::-webkit-media-controls-time-remaining-display {
@@ -403,7 +401,7 @@ video::-webkit-media-controls-mute-button,
 video::-webkit-media-controls-volume-slider,
 video::-webkit-media-controls-fullscreen-button {
   order: 3 !important;
-  margin-right: 4px !important;
+  margin-right: 8px !important;
 }
 /* Na HORIZONTAL (apenas celular): mantém exatamente o alinhamento perfeito */
 @media (orientation: landscape) and (max-height: 500px) {
