@@ -384,7 +384,7 @@
   .border-gray-800, .border-gray-700, .border-slate-800, .border-slate-700, [class*="border-[#"] {
     border-color: #222226 !important;
   }
-/* Joga a minutagem para a direita em qualquer orientação */
+/* Joga a minutagem para a direita em qualquer tela */
 video::-webkit-media-controls-timeline {
   order: 1 !important;
 }
@@ -400,8 +400,8 @@ video::-webkit-media-controls-fullscreen-button {
   margin-right: 4px !important;
 }
 
-/* Aplica o recuo lateral apenas na horizontal (landscape) */
-@media (orientation: landscape) {
+/* Recuo lateral aplicado APENAS no celular deitado (altura menor que 500px) */
+@media (orientation: landscape) and (max-height: 500px) {
   video::-webkit-media-controls-enclosure {
     padding-left: 0px !important;
     padding-right: 14px !important;
