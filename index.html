@@ -384,7 +384,11 @@
   .border-gray-800, .border-gray-700, .border-slate-800, .border-slate-700, [class*="border-[#"] {
     border-color: #222226 !important;
   }
-   /* Joga a minutagem do player nativo para a direita sem criar barra customizada */
+ /* Joga a minutagem do player nativo para a direita sem criar barra customizada */
+video::-webkit-media-controls-enclosure {
+  padding-right: 28px !important;
+  box-sizing: border-box !important;
+}
 video::-webkit-media-controls-timeline {
   order: 1 !important;
 }
@@ -397,6 +401,7 @@ video::-webkit-media-controls-mute-button,
 video::-webkit-media-controls-volume-slider,
 video::-webkit-media-controls-fullscreen-button {
   order: 3 !important;
+  margin-right: 8px !important;
 }
 </style>
 </head>
