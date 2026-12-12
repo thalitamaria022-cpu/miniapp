@@ -185,6 +185,14 @@
       font-size: clamp(16px, 2vw, 30px) !important;
     }
 
+/* ID Fixo na horizontal do celular (.tela-girada): tamanho aumentado um pouco e na 1ª linha da legenda */
+    .video-fullscreen-mode.tela-girada #userWatermarkFixo {
+      font-size: clamp(17px, 2.9vh, 23px) !important;
+      bottom: 9.2% !important;
+      top: auto !important;
+      opacity: 0.25 !important;
+    }
+
     /* Na tela inicial pequena e na horizontal do celular: oculta cabeçalho do título */
     #overlayEpisodio,
     .video-fullscreen-mode.tela-girada #overlayEpisodio {
@@ -212,7 +220,11 @@
         bottom: 11.5% !important;
         opacity: 0.26 !important;
       }
-      
+     .video-fullscreen-mode #userWatermarkFixo {
+        font-size: clamp(38px, 3.5vw, 54px) !important;
+        bottom: 10.6% !important;
+        opacity: 0.20 !important;
+      }
       /* Esconde Girar Tela e título no PC/tablet, e tira Sair da Tela Cheia de cima do selo */
       #btnGirarTela,
       #btnGirarTela:not(.oculto),
@@ -223,16 +235,12 @@
       .video-fullscreen-mode #overlayEpisodio {
         display: none !important;
       }
-     }
-
-    .video-fullscreen-mode #btnSairFullscreen:not(.oculto),
-    .video-fullscreen-mode.tela-girada #btnSairFullscreen:not(.oculto) {
-      display: inline-flex !important;
-      position: fixed !important;
-      top: 52px !important;
-      left: 16px !important;
-      right: auto !important;
-      z-index: 99999 !important;
+      .video-fullscreen-mode #btnSairFullscreen:not(.oculto) {
+        display: inline-flex !important;
+        top: 48px !important;
+        left: 16px !important;
+        right: auto !important;
+      }
     }
     /* ID Flutuante na horizontal do celular (.tela-girada) */
     .video-fullscreen-mode.tela-girada #userWatermark {
@@ -252,13 +260,16 @@
       }
     }
 
-   /* Botão Girar Tela visível na vertical (tela inicial e ecrã inteiro) */
-    #btnGirarTela:not(.oculto),
+    /* Botão Girar Tela discreto no canto inferior direito na vertical */
     .video-fullscreen-mode:not(.tela-girada) #btnGirarTela:not(.oculto) {
       display: inline-flex !important;
+      top: auto !important;
+      bottom: 24% !important;
+      left: auto !important;
+      right: 16px !important;
       padding: 5px 10px !important;
       font-size: 11px !important;
-      opacity: 0.9 !important;
+      opacity: 0.85 !important;
     }
 
     /* Horizontal (.tela-girada): botões alinhados lado a lado no canto superior direito */
@@ -274,7 +285,11 @@
       left: auto !important;
       right: 158px !important;
     }
-   
+    .video-fullscreen-mode.tela-girada #btnSairFullscreen:not(.oculto) {
+      left: auto !important;
+      right: 16px !important;
+    }
+
     /* REGRA MÁXIMA: Quando controles estiverem ocultos, AMBOS os botões somem sempre */
     .controles-imersivos.oculto,
     #btnSairFullscreen.oculto,
@@ -282,6 +297,11 @@
       display: none !important;
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+
+    /* Na horizontal: esconde os botões de 10s para deixar só o essencial */
+    .video-fullscreen-mode.tela-girada #controlesNetflix button[onclick*="pularTempo"] {
+      display: none !important;
     }
 
     /* Barra de progresso no rodapé em ecrã inteiro */
@@ -466,40 +486,20 @@
         <div class="md:col-span-8 flex flex-col bg-black">
           <div id="videoContainer" class="video-wrapper-box relative aspect-video flex items-center justify-center overflow-hidden group" onclick="acionarInteracaoTela()" onmousemove="acionarInteracaoTela()" oncontextmenu="return false;">
             
-           <video
-          id="player"
-          playsinline
-          webkit-playsinline
-          x5-playsinline
-          preload="metadata"
-          controlsList="nodownload noplaybackrate nofullscreen"
-          disablePictureInPicture
-          class="w-full h-full object-contain pointer-events-auto"
-          oncontextmenu="return false;"
-          onclick="alternarPlayPause()">
-          <source id="playerSrc" src="" type="video/mp4">
-        </video>
+            <video 
+              id="player" 
+              controls 
+              playsinline 
+              webkit-playsinline 
+              x5-playsinline 
+              preload="metadata" 
+              controlsList="nodownload noplaybackrate nofullscreen" 
+              disablePictureInPicture
+              class="w-full h-full object-contain pointer-events-auto" 
+              oncontextmenu="return false;">
+              <source id="playerSrc" src="" type="video/mp4">
+            </video>
 
-       <!-- Barra de controles personalizada (minutagem acima da linha de avanço) -->
-          <div id="barraControlesCustom"
-            onclick="event.stopPropagation()"
-            style="bottom: 0px;"
-            class="controles-imersivos oculto absolute left-0 right-0 z-40 px-3 pb-2 pt-1 flex flex-col gap-1 pointer-events-auto">
-            <!-- Minutagem posicionada acima da linha, no lado direito -->
-            <div class="flex items-center justify-end text-white select-none">
-              <span id="minutagemVideoDireita" class="font-mono text-xs sm:text-sm font-semibold tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                0:00 / 0:00
-              </span>
-            </div>
-            <!-- Linha do tempo -->
-            <input id="barraProgressoVideo"
-              type="range"
-              min="0"
-              max="100"
-              value="0"
-              step="0.1"
-              class="w-full h-1 bg-white/35 rounded-lg appearance-none cursor-pointer accent-amber-400">
-          </div>
             <div id="cortinaProtecaoGravacao">
               <i class="fa-solid fa-shield-halved text-amber-500 text-3xl mb-2"></i>
               <p class="text-white font-bold text-xs">Reprodução Protegida</p>
@@ -508,21 +508,21 @@
 
             <div id="userWatermark" class="watermark-antigravacao hidden top-36 left-4"></div>
            <div id="userWatermarkFixo" style="position: absolute; left: 50%; transform: translateX(-50%); opacity: 0.18; pointer-events: none; z-index: 25; font-size: clamp(14px, 1.5vw, 24px); font-weight: 700; color: #ffffff; text-shadow: 0 1px 2px rgba(0,0,0,0.65); white-space: nowrap; user-select: none;"></div>
-         <div id="controlesNetflix" class="controles-imersivos oculto absolute inset-0 flex items-center justify-center gap-10 sm:gap-16 md:gap-24 z-30 pointer-events-none">
-            <button onclick="pularTempo(-10); event.stopPropagation();" title="Retroceder 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/60 border border-white/25 text-white flex flex-col items-center justify-center shadow-lg">
-              <i class="fa-solid fa-rotate-left text-sm sm:text-base"></i>
-              <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
-            </button>
+          <div id="controlesNetflix" class="controles-imersivos oculto absolute inset-0 flex items-center justify-center gap-8 sm:gap-16 md:gap-36 z-30 pointer-events-none">
+              <button onclick="pularTempo(-10); event.stopPropagation();" title="Retroceder 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full text-white flex flex-col items-center justify-center shadow-lg">
+                <i class="fa-solid fa-rotate-left text-sm sm:text-base"></i>
+                <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
+              </button>
 
-            <button onclick="alternarPlayPause(); event.stopPropagation();" id="btnPlayPauseCentral" title="Play / Pausar" style="display: flex !important; opacity: 1 !important;" class="pointer-events-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-black/65 border border-white/30 text-white text-xl sm:text-2xl flex items-center justify-center shadow-lg">
-              <i id="iconePlayPauseCentral" class="fa-solid fa-play ml-0.5"></i>
-            </button>
+             <button onclick="alternarPlayPause(); event.stopPropagation();" id="btnPlayPauseCentral" title="Play / Pausar" style="opacity: 0.65 !important;" class="pointer-events-auto btn-skip-netflix
+                <i id="iconePlayPauseCentral" class="fa-solid fa-play ml-0.5"></i>
+              </button>
 
-            <button onclick="pularTempo(10); event.stopPropagation();" title="Avançar 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full bg-black/60 border border-white/25 text-white flex flex-col items-center justify-center shadow-lg">
-              <i class="fa-solid fa-rotate-right text-sm sm:text-base"></i>
-              <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
-            </button>
-          </div>
+              <button onclick="pularTempo(10); event.stopPropagation();" title="Avançar 10 segundos" class="pointer-events-auto btn-skip-netflix w-11 h-11 sm:w-13 sm:h-13 rounded-full text-white flex flex-col items-center justify-center shadow-lg">
+                <i class="fa-solid fa-rotate-right text-sm sm:text-base"></i>
+                <span class="text-[9px] font-extrabold mt-0.5 leading-none">10s</span>
+              </button>
+            </div>
 
          <div id="overlayEpisodio" class="controles-imersivos oculto absolute top-0 left-0 right-0 pt-30 px-4 pb-3 flex items-center justify-between pointer-events-none z-30">
     <div class="flex flex-col">
@@ -534,14 +534,12 @@
     </span>
 </div>
 
-<div id="grupoBotoesFullscreen" class="controles-imersivos oculto absolute top-10 right-4 z-40 flex items-center gap-2 pointer-events-auto">
-            <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="hidden bg-black/65 border border-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
-              <i class="fa-solid fa-rotate"></i> Girar Tela
-            </button>
-            <button id="btnSairFullscreen" onclick="alternarTelaCheia(); event.stopPropagation();" class="hidden bg-black/65 border border-white/25 text-white text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 shadow-lg">
+<button id="btnSairFullscreen" onclick="alternarTelaCheia(); event.stopPropagation();" class="controles-imersivos oculto hidden absolute top-30 right-4 bg-black/60 hover:bg-black/80 text-white border border-gray-700/80 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
               <i class="fa-solid fa-compress"></i> Sair da Tela Cheia
             </button>
-          </div>
+         <button id="btnGirarTela" onclick="girarTelaManual(); event.stopPropagation();" class="controles-imersivos oculto hidden absolute top-30 left-4 bg-black/60 hover:bg-black/80 text-amber-400 border border-amber-500/40 px-3 py-1.5 rounded-full text-xs font-bold items-center gap-1.5 z-[100000] shadow-2xl backdrop-blur active:scale-95 transition">
+          <i class="fa-solid fa-rotate"></i> Girar Tela
+        </button>
 
             <div id="avisoPlay" class="absolute inset-0 bg-black/85 flex flex-col items-center justify-center text-center p-3 cursor-pointer z-20" onclick="iniciarReproducaoImediata()">
               <i class="fa-solid fa-play-circle text-4xl text-amber-500 mb-2 transition hover:scale-110"></i>
@@ -612,10 +610,10 @@
   <script>
     const tg = window.Telegram?.WebApp;
     if (tg) { 
-     try { tg.expand(); } catch (e) {}
-    try { if (tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch (e) {}
-    try { if (tg.requestFullscreen) tg.requestFullscreen(); } catch (e) {}
-    try { tg.ready(); } catch (e) {}
+      tg.expand(); 
+      if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+      if (tg.requestFullscreen) tg.requestFullscreen();
+      tg.ready(); 
 
       if (tg.BackButton) {
         tg.BackButton.onClick(() => {
@@ -874,22 +872,11 @@ async function verificarAssinaturaVIP(idUsuario) {
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
 
-   function acionarInteracaoTela() {
-   const controlesNetflix = document.getElementById("controlesNetflix");
-   const estaVisivel = controlesNetflix && !controlesNetflix.classList.contains("oculto");
-   if (estaVisivel) {
-     if (timerOcultarControles) clearTimeout(timerOcultarControles);
-     document.getElementById("overlayEpisodio")?.classList.add("oculto");
-     controlesNetflix.classList.add("oculto");
-     document.getElementById("barraControlesCustom")?.classList.add("oculto");
-     document.getElementById("grupoBotoesFullscreen")?.classList.add("oculto");
-     document.getElementById("btnSairFullscreen")?.classList.add("oculto");
-     document.getElementById("btnGirarTela")?.classList.add("oculto");
-     return;
-   }
-   mostrarControlesImersivos();
-   resetarTimerControles();
- }
+    function acionarInteracaoTela() {
+      mostrarControlesImersivos();
+      resetarTimerControles();
+    }
+
     function mostrarControlesImersivos(manterFixo = false) {
       if (indiceEpAtual === -1) return;
       
@@ -897,18 +884,13 @@ async function verificarAssinaturaVIP(idUsuario) {
       const btnSair = document.getElementById("btnSairFullscreen");
       const btnGirar = document.getElementById("btnGirarTela");
       const controlesNetflix = document.getElementById("controlesNetflix");
-      const barraCustom = document.getElementById("barraControlesCustom");
 
       overlay.classList.remove("oculto");
       controlesNetflix.classList.remove("oculto");
-      if (barraCustom) {
-   barraCustom.classList.remove("oculto");
-   posicionarWatermarkLegenda();
- }
 
-     document.getElementById("grupoBotoesFullscreen")?.classList.remove("oculto");
       if (isFullscreen) {
         btnSair.classList.remove("oculto");
+        if (btnGirar) btnGirar.classList.remove("oculto");
       }
 
       if (timerOcultarControles) clearTimeout(timerOcultarControles);
@@ -917,8 +899,6 @@ async function verificarAssinaturaVIP(idUsuario) {
         timerOcultarControles = setTimeout(() => {
           overlay.classList.add("oculto");
           controlesNetflix.classList.add("oculto");
-          if (barraCustom) barraCustom.classList.add("oculto");
-          document.getElementById("grupoBotoesFullscreen")?.classList.add("oculto");
           if (isFullscreen) {
             btnSair.classList.add("oculto");
             if (btnGirar) btnGirar.classList.add("oculto");
@@ -1516,40 +1496,28 @@ if (!usuarioIsVip) {
 
 let telaGiradaManual = false;
 
-  function posicionarWatermarkLegenda() {
-    const wmFixo = document.getElementById("userWatermarkFixo");
-    const videoEl = document.getElementById("player");
-    const container = document.getElementById("videoContainer");
-    if (!wmFixo || !videoEl || !container) return;
+    function posicionarWatermarkLegenda() {
+      const wmFixo = document.getElementById("userWatermarkFixo");
+      const videoEl = document.getElementById("player");
+      const container = document.getElementById("videoContainer");
+      if (!wmFixo || !videoEl || !container) return;
 
-    const contW = telaGiradaManual ? window.innerHeight : container.clientWidth;
-    const contH = telaGiradaManual ? window.innerWidth : container.clientHeight;
-    if (!contW || !contH) return;
+      const contW = telaGiradaManual ? window.innerHeight : container.clientWidth;
+      const contH = telaGiradaManual ? window.innerWidth : container.clientHeight;
+      if (!contW || !contH) return;
 
-    const vidW = videoEl.videoWidth || 16;
-    const vidH = videoEl.videoHeight || 9;
-    const ratio = vidW / vidH;
+      const vidW = videoEl.videoWidth || 16;
+      const vidH = videoEl.videoHeight || 9;
+      const ratio = vidW / vidH;
 
-   let renderH = contW / ratio;
-  if (renderH > contH) renderH = contH;
-  const renderW = renderH * ratio;
+      let renderH = contW / ratio;
+      if (renderH > contH) renderH = contH;
 
-  const barraInferior = Math.max(0, (contH - renderH) / 2);
-  const menorLado = Math.min(window.screen.width, window.screen.height);
-  const ehTablet = ("ontouchstart" in window || navigator.maxTouchPoints > 0) && menorLado >= 550;
+      const barraInferior = (contH - renderH) / 2;
+      const offsetLegenda = barraInferior + (renderH * 0.11);
+      wmFixo.style.bottom = `${Math.round(offsetLegenda)}px`;
+    }
 
- const tamanhoIdeal = Math.round(Math.max(16, Math.min(renderW * 0.032, 34)));
- const fatorAltura = ehTablet ? 0.22 : 0.088;
-  const offsetLegenda = barraInferior + (renderH * fatorAltura);
-
-  wmFixo.style.setProperty("font-size", `${tamanhoIdeal}px`, "important");
-  wmFixo.style.setProperty("bottom", `${Math.round(offsetLegenda)}px`, "important");
-
-  const barraCustom = document.getElementById("barraControlesCustom");
-  if (barraCustom) {
-    barraCustom.style.setProperty("bottom", `${Math.round(barraInferior)}px`, "important");
-  }
-}
     window.addEventListener("resize", posicionarWatermarkLegenda);
     document.getElementById("player")?.addEventListener("loadedmetadata", posicionarWatermarkLegenda);
 
@@ -1664,59 +1632,6 @@ let telaGiradaManual = false;
     iniciarCicloIdFlutuante();
 
     buscarCatalogo();
-   // Controles personalizados do player (minutagem à direita)
-  function formatarTempoVideo(segundos) {
-    if (!isFinite(segundos) || segundos < 0) return "0:00";
-    const h = Math.floor(segundos / 3600);
-    const m = Math.floor((segundos % 3600) / 60);
-    const s = Math.floor(segundos % 60);
-    const mm = h > 0 ? String(m).padStart(2, "0") : String(m);
-    const ss = String(s).padStart(2, "0");
-    return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-  }
-
-  function alternarMudoVideo() {
-    const vid = document.getElementById("player");
-    const icone = document.getElementById("iconeSomBarra");
-    if (!vid) return;
-    vid.muted = !vid.muted;
-    if (icone) {
-      icone.className = vid.muted ? "fa-solid fa-volume-xmark text-sm text-red-400" : "fa-solid fa-volume-high text-sm";
-    }
-  }
-
-  (function iniciarControlesCustomizados() {
-    const vid = document.getElementById("player");
-    const barra = document.getElementById("barraProgressoVideo");
-    const tempoTxt = document.getElementById("minutagemVideoDireita");
-    const iconePlay = document.getElementById("iconePlayPauseBarra");
-    if (!vid || !barra || !tempoTxt) return;
-
-    const atualizarInterfaceTempo = () => {
-      const atual = vid.currentTime || 0;
-      const total = vid.duration || 0;
-      tempoTxt.textContent = `${formatarTempoVideo(atual)} / ${formatarTempoVideo(total)}`;
-      if (total > 0) {
-        barra.value = (atual / total) * 100;
-      }
-      posicionarWatermarkLegenda();
-    };
-
-    vid.addEventListener("loadedmetadata", atualizarInterfaceTempo);
-    vid.addEventListener("timeupdate", atualizarInterfaceTempo);
-    vid.addEventListener("play", () => {
-      if (iconePlay) iconePlay.className = "fa-solid fa-pause text-sm";
-    });
-    vid.addEventListener("pause", () => {
-      if (iconePlay) iconePlay.className = "fa-solid fa-play text-sm";
-    });
-
-    barra.addEventListener("input", () => {
-      if (vid.duration > 0) {
-        vid.currentTime = (Number(barra.value) / 100) * vid.duration;
-      }
-    });
-  })();
   </script>
 </body>
 </html>
