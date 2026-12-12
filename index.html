@@ -1538,8 +1538,8 @@ let telaGiradaManual = false;
   const menorLado = Math.min(window.screen.width, window.screen.height);
   const ehTablet = ("ontouchstart" in window || navigator.maxTouchPoints > 0) && menorLado >= 550;
 
-  const tamanhoIdeal = Math.round(Math.max(13, Math.min(renderW * 0.022, 26)));
-  const fatorAltura = ehTablet ? 0.165 : 0.115;
+ const tamanhoIdeal = Math.round(Math.max(16, Math.min(renderW * 0.032, 34)));
+  const fatorAltura = ehTablet ? 0.22 : 0.125;
   const offsetLegenda = barraInferior + (renderH * fatorAltura);
 
   wmFixo.style.setProperty("font-size", `${tamanhoIdeal}px`, "important");
