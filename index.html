@@ -400,7 +400,18 @@ video::-webkit-media-controls-fullscreen-button {
   margin-right: 4px !important;
 }
 
-/* Recuo lateral aplicado APENAS no celular deitado (altura menor que 500px) */
+/* Na VERTICAL: encosta o início da linha de progresso bem na borda esquerda */
+@media (orientation: portrait) {
+  video::-webkit-media-controls-enclosure {
+    padding-left: 0px !important;
+    padding-right: 6px !important;
+  }
+  video::-webkit-media-controls-timeline {
+    margin-left: -12px !important;
+  }
+}
+
+/* Na HORIZONTAL (apenas celular): mantém exatamente o alinhamento perfeito */
 @media (orientation: landscape) and (max-height: 500px) {
   video::-webkit-media-controls-enclosure {
     padding-left: 0px !important;
