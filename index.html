@@ -749,22 +749,32 @@ async function verificarAssinaturaVIP(idUsuario) {
 
 let idx = 0;
 function mostrarIdFlutuante() {
-  if (!wm) return;
+  const el = document.getElementById("userWatermark");
+  if (!el) return;
+  if (!el.innerText.trim()) {
+    const fixo = document.getElementById("userWatermarkFixo");
+    el.innerText = fixo && fixo.innerText.trim() ? fixo.innerText : "Séries Turcas NV";
+  }
   idx = (idx + 1) % posicoes.length;
   const p = posicoes[idx];
-  wm.style.top = p.top;
-  wm.style.bottom = p.bottom;
-  wm.style.left = p.left;
-  wm.style.right = p.right;
-  wm.classList.remove("hidden");
+  el.style.setProperty("top", p.top, "important");
+  el.style.setProperty("bottom", p.bottom, "important");
+  el.style.setProperty("left", p.left, "important");
+  el.style.setProperty("right", p.right, "important");
+  el.style.setProperty("display", "block", "important");
+  el.style.setProperty("opacity", "0.35", "important");
+  el.style.setProperty("z-index", "9999", "important");
+  el.classList.remove("hidden");
+
   setTimeout(() => {
-    wm.classList.add("hidden");
+    el.style.setProperty("display", "none", "important");
+    el.classList.add("hidden");
   }, 6000);
 }
 
 setTimeout(mostrarIdFlutuante, 15000);
 setInterval(mostrarIdFlutuante, 360000);
-      }
+}
 
     document.addEventListener("keydown", (e) => {
       if (
