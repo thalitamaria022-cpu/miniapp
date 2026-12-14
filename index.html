@@ -748,7 +748,7 @@ async function verificarAssinaturaVIP(idUsuario) {
 ];
 
 let idx = 0;
-setInterval(() => {
+function mostrarIdFlutuante() {
   if (!wm) return;
   idx = (idx + 1) % posicoes.length;
   const p = posicoes[idx];
@@ -760,8 +760,11 @@ setInterval(() => {
   setTimeout(() => {
     wm.classList.add("hidden");
   }, 6000);
-}, 360000);
 }
+
+setTimeout(mostrarIdFlutuante, 15000);
+setInterval(mostrarIdFlutuante, 360000);
+      }
 
     document.addEventListener("keydown", (e) => {
       if (
