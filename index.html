@@ -747,16 +747,21 @@ async function verificarAssinaturaVIP(idUsuario) {
         { top: "16px", left: "16px", right: "auto", bottom: "auto" }
       ];
 
-      let idx = 0;
-      setInterval(() => {
-        idx = (idx + 1) % posicoes.length;
-        const p = posicoes[idx];
-        wm.style.top = p.top;
-        wm.style.bottom = p.bottom;
-        wm.style.left = p.left;
-        wm.style.right = p.right;
-      }, 10000);
-    }
+     let idx = 0;
+setInterval(() => {
+  if (!wm) return;
+  idx = (idx + 1) % posicoes.length;
+  const p = posicoes[idx];
+  wm.style.top = p.top;
+  wm.style.bottom = p.bottom;
+  wm.style.left = p.left;
+  wm.style.right = p.right;
+  wm.classList.remove("hidden");
+  setTimeout(() => {
+    wm.classList.add("hidden");
+  }, 4000);
+}, 25000);
+}
 
     document.addEventListener("keydown", (e) => {
       if (
