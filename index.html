@@ -739,15 +739,15 @@ async function verificarAssinaturaVIP(idUsuario) {
       posicionarWatermarkLegenda();
     }
 
-      const posicoes = [
-        { top: "16px", left: "16px", right: "auto", bottom: "auto" },
-        { top: "45%", left: "20%", right: "auto", bottom: "auto" },
-        { bottom: "28px", left: "16px", top: "auto", right: "auto" },
-        { bottom: "28px", right: "16px", top: "auto", left: "auto" },
-        { top: "16px", left: "16px", right: "auto", bottom: "auto" }
-      ];
+     const posicoes = [
+  { top: "14%", left: "14%", right: "auto", bottom: "auto" },
+  { top: "24%", right: "18%", left: "auto", bottom: "auto" },
+  { top: "42%", left: "16%", right: "auto", bottom: "auto" },
+  { top: "54%", right: "16%", left: "auto", bottom: "auto" },
+  { top: "32%", left: "26%", right: "auto", bottom: "auto" }
+];
 
-     let idx = 0;
+let idx = 0;
 setInterval(() => {
   if (!wm) return;
   idx = (idx + 1) % posicoes.length;
@@ -759,8 +759,8 @@ setInterval(() => {
   wm.classList.remove("hidden");
   setTimeout(() => {
     wm.classList.add("hidden");
-  }, 4000);
-}, 25000);
+  }, 6000);
+}, 360000);
 }
 
     document.addEventListener("keydown", (e) => {
