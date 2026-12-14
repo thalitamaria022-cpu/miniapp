@@ -225,6 +225,15 @@
         bottom: 10.6% !important;
         opacity: 0.20 !important;
       }
+      /* Ajuste exclusivo para TABLET (tela touch grande: sobe o ID para não encostar na marca d'água) */
+@media (min-width: 768px) and (pointer: coarse) {
+  #userWatermarkFixo {
+    bottom: 14.5% !important;
+  }
+  .video-fullscreen-mode #userWatermarkFixo {
+    bottom: 14.8% !important;
+  }
+}
       /* Esconde Girar Tela e título no PC/tablet, e tira Sair da Tela Cheia de cima do selo */
       #btnGirarTela,
       #btnGirarTela:not(.oculto),
