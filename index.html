@@ -1674,7 +1674,7 @@ let telaGiradaManual = false;
       const wm = document.getElementById("userWatermark");
       if (!wm) return;
       setInterval(() => {
-        const video = document.getElementById("videoPlayer");
+        const video = document.getElementById("player");
         if (!video || video.paused) {
           wm.classList.add("hidden");
           return;
@@ -1686,7 +1686,7 @@ let telaGiradaManual = false;
         wm.classList.remove("hidden");
         setTimeout(() => {
           wm.classList.add("hidden");
-        }, 3500);
+        }, 12000);
       }, 90000);
     }
 
