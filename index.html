@@ -1485,39 +1485,6 @@ videoEl.load();
    videoEl.src = videoUrl;
    videoEl.load();
 
-   if (!videoEl.dataset.antiTravaAtivo) {
-     videoEl.dataset.antiTravaAtivo = "1";
-     let timerBuffer = null;
-
-     const retomarStream = () => {
-       const linkAtual = videoEl.currentSrc || videoEl.src;
-       if (!linkAtual || videoEl.paused) return;
-       const segundoAtual = videoEl.currentTime;
-       videoEl.src = linkAtual;
-       videoEl.load();
-       videoEl.addEventListener("loadedmetadata", function restaurar() {
-         if (segundoAtual > 1 && segundoAtual < videoEl.duration - 2) {
-           videoEl.currentTime = segundoAtual;
-         }
-         videoEl.play().catch(() => {});
-         videoEl.removeEventListener("loadedmetadata", restaurar);
-       });
-     };
-
-     videoEl.addEventListener("waiting", () => {
-       clearTimeout(timerBuffer);
-       timerBuffer = setTimeout(retomarStream, 7000);
-     });
-
-     videoEl.addEventListener("stalled", () => {
-       clearTimeout(timerBuffer);
-       timerBuffer = setTimeout(retomarStream, 7000);
-     });
-
-     videoEl.addEventListener("playing", () => clearTimeout(timerBuffer));
-     videoEl.addEventListener("pause", () => clearTimeout(timerBuffer));
-   }
-
         if (retomarSegundo > 5) {
           const aplicarTempoUmaVez = () => {
             try {
