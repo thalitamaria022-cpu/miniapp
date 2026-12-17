@@ -928,61 +928,41 @@ setInterval(mostrarIdFlutuante, 360000);
       acionarInteracaoTela();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
-    // Duplo clique/toque seguro: metade esquerda volta 10s, metade direita avança 10s
+// Duplo clique/toque unificado no container do vídeo
 (function ativarDuploToquePlayer() {
   if (!videoEl) return;
-
+  const alvo = videoEl.parentElement || videoEl;
   let ultimoToque = 0;
+  let ultimoLado = "";
   let bloqueioSeek = false;
 
-  videoEl.addEventListener("touchend", (e) => {
-    const agora = Date.now();
-    const intervalo = agora - ultimoToque;
-    ultimoToque = agora;
-
-    if (intervalo > 0 && intervalo < 300) {
-      if (bloqueioSeek) return;
-      bloqueioSeek = true;
-
-      const toque = e.changedTouches && e.changedTouches[0];
-      if (!toque) {
-        bloqueioSeek = false;
-        return;
-      }
-
-      const rect = videoEl.getBoundingClientRect();
-      const posX = toque.clientX - rect.left;
-      const metade = rect.width / 2;
-
-      e.preventDefault();
-      if (posX < metade) {
-        pularTempo(-10);
-      } else {
-        pularTempo(10);
-      }
-
-      setTimeout(() => { bloqueioSeek = false; }, 350);
-    }
-  }, { passive: false });
-
-  videoEl.addEventListener("dblclick", (e) => {
-    if (bloqueioSeek) return;
-    bloqueioSeek = true;
+  alvo.addEventListener("pointerup", (e) => {
+    // Ignora cliques em botões, barras ou controles
+    if (e.target.closest("button, a, input, select, .btn-skip-netflix")) return;
 
     const rect = videoEl.getBoundingClientRect();
+    if (!rect.width) return;
+
     const posX = e.clientX - rect.left;
-    const metade = rect.width / 2;
+    const lado = posX < rect.width / 2 ? "esq" : "dir";
+    const agora = Date.now();
 
-    if (posX < metade) {
-      pularTempo(-10);
+    if (agora - ultimoToque < 320 && lado === ultimoLado) {
+      if (bloqueioSeek) return;
+      bloqueioSeek = true;
+      ultimoToque = 0;
+      ultimoLado = "";
+
+      e.preventDefault();
+      pularTempo(lado === "esq" ? -10 : 10);
+
+      setTimeout(() => { bloqueioSeek = false; }, 450);
     } else {
-      pularTempo(10);
+      ultimoToque = agora;
+      ultimoLado = lado;
     }
-
-    setTimeout(() => { bloqueioSeek = false; }, 350);
   });
 })();
-
     function acionarInteracaoTela() {
       mostrarControlesImersivos();
       resetarTimerControles();
