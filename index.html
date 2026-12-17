@@ -928,6 +928,60 @@ setInterval(mostrarIdFlutuante, 360000);
       acionarInteracaoTela();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
+    // Duplo clique/toque seguro: metade esquerda volta 10s, metade direita avança 10s
+(function ativarDuploToquePlayer() {
+  if (!videoEl) return;
+
+  let ultimoToque = 0;
+  let bloqueioSeek = false;
+
+  videoEl.addEventListener("touchend", (e) => {
+    const agora = Date.now();
+    const intervalo = agora - ultimoToque;
+    ultimoToque = agora;
+
+    if (intervalo > 0 && intervalo < 300) {
+      if (bloqueioSeek) return;
+      bloqueioSeek = true;
+
+      const toque = e.changedTouches && e.changedTouches[0];
+      if (!toque) {
+        bloqueioSeek = false;
+        return;
+      }
+
+      const rect = videoEl.getBoundingClientRect();
+      const posX = toque.clientX - rect.left;
+      const metade = rect.width / 2;
+
+      e.preventDefault();
+      if (posX < metade) {
+        pularTempo(-10);
+      } else {
+        pularTempo(10);
+      }
+
+      setTimeout(() => { bloqueioSeek = false; }, 350);
+    }
+  }, { passive: false });
+
+  videoEl.addEventListener("dblclick", (e) => {
+    if (bloqueioSeek) return;
+    bloqueioSeek = true;
+
+    const rect = videoEl.getBoundingClientRect();
+    const posX = e.clientX - rect.left;
+    const metade = rect.width / 2;
+
+    if (posX < metade) {
+      pularTempo(-10);
+    } else {
+      pularTempo(10);
+    }
+
+    setTimeout(() => { bloqueioSeek = false; }, 350);
+  });
+})();
 
     function acionarInteracaoTela() {
       mostrarControlesImersivos();
