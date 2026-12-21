@@ -1107,6 +1107,9 @@ if (!usuarioIsVip) {
         card.innerHTML = `
           <div class="relative w-full aspect-[2/3] bg-black overflow-hidden">
             <img src="${s.capa || 'https://placehold.co/400x600/141724/f59e0b?text=' + encodeURIComponent(s.titulo)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x600/141724/f59e0b?text=NV';">
+            <span class="absolute top-1.5 right-1.5 z-10 ${s.audio === 'DUBLADO' ? 'bg-emerald-600/90 border-emerald-400 text-white' : 'bg-black/80 border-amber-500/60 text-amber-400'} border font-extrabold text-[8px] px-1.5 py-0.5 rounded uppercase shadow">
+  ${s.audio || 'LEGENDADO'}
+</span>
             <div class="absolute inset-0 bg-black/40 flex items-center justify-center">
               <span class="w-8 h-8 rounded-full bg-amber-500 text-black flex items-center justify-center shadow-lg text-xs font-bold pl-0.5">
                 <i class="fa-solid fa-play"></i>
@@ -1217,6 +1220,9 @@ if (!usuarioIsVip) {
         div.innerHTML = `
           <div class="relative w-full aspect-[2/3] bg-black overflow-hidden">
             <img src="${s.capa || 'https://placehold.co/400x600/141724/f59e0b?text=' + encodeURIComponent(s.titulo)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/400x600/141724/f59e0b?text=NV';">
+            <span class="absolute top-1.5 right-1.5 z-10 ${s.audio === 'DUBLADO' ? 'bg-emerald-600/90 border-emerald-400 text-white' : 'bg-black/80 border-amber-500/60 text-amber-400'} border font-extrabold text-[8px] px-1.5 py-0.5 rounded uppercase shadow">
+  ${s.audio || 'LEGENDADO'}
+</span>
             <div class="absolute inset-0 bg-gradient-to-t from-[#141724] via-transparent to-transparent opacity-60"></div>
           </div>
           <div class="p-2 sm:p-2.5 flex flex-col justify-between flex-1">
