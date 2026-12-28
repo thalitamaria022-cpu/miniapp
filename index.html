@@ -1036,6 +1036,7 @@ if (!usuarioIsVip) {
         dadosCompletos = data.series || [];
         renderizar();
         renderizarContinuarAssistindo();
+        renderizarTop10();
       } catch (e) {
         document.getElementById("gridSeries").innerHTML = "<p class='col-span-full text-center text-red-400 text-xs py-8'>Erro de conexão com o servidor.</p>";
       }
@@ -1061,6 +1062,48 @@ if (!usuarioIsVip) {
         return true;
       }
       return false;
+    }
+    function renderizarTop10() {
+      const secao = document.getElementById("secaoTop10");
+      const lista = document.getElementById("listaTop10");
+      if (!secao || !lista) return;
+
+      if ((typeof termoBusca !== "undefined" && termoBusca.length > 0) || !Array.isArray(dadosCompletos) || dadosCompletos.length === 0) {
+        secao.classList.add("hidden");
+        return;
+      }
+
+      // Ordena por visualizacoes (quando existir no backend) e usa as 10 primeiras
+      const top10 = [...dadosCompletos]
+        .filter(s => s && s.titulo)
+        .sort((a, b) => (Number(b.visualizacoes) || 0) - (Number(a.visualizacoes) || 0))
+        .slice(0, 10);
+
+      if (top10.length === 0) {
+        secao.classList.add("hidden");
+        return;
+      }
+
+      lista.innerHTML = "";
+      top10.forEach((s, index) => {
+        const capa = s.capa || s.imagem || "";
+        const card = document.createElement("div");
+        card.className = "relative flex-shrink-0 w-28 cursor-pointer active:scale-95 transition";
+        card.onclick = () => {
+          if (typeof abrirModal === "function") abrirModal(s);
+        };
+        card.innerHTML = `
+          <div class="relative rounded-xl overflow-hidden border border-amber-500/30 bg-gray-900 aspect-[2/3] shadow-lg">
+            <img src="${capa}" alt="${s.titulo}" class="w-full h-full object-cover" loading="lazy">
+            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent"></div>
+            <span class="absolute bottom-1 left-2 text-4xl font-black text-amber-400 leading-none drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">${index + 1}</span>
+          </div>
+          <p class="text-[11px] font-bold text-gray-100 mt-1.5 truncate">${s.titulo}</p>
+        `;
+        lista.appendChild(card);
+      });
+
+      secao.classList.remove("hidden");
     }
 
     function renderizarContinuarAssistindo() {
@@ -1160,6 +1203,7 @@ if (!usuarioIsVip) {
       }
       renderizar();
       renderizarContinuarAssistindo();
+      renderizarTop10();
     }
 
     function limparBusca() {
@@ -1168,6 +1212,7 @@ if (!usuarioIsVip) {
       document.getElementById("btnLimparBusca").classList.add("hidden");
       renderizar();
       renderizarContinuarAssistindo();
+      renderizarTop10();
     }
 
     function renderizar() {
@@ -1588,6 +1633,7 @@ videoEl.load();
         tg.BackButton.hide();
       }
       renderizarContinuarAssistindo();
+      renderizarTop10();
     }
 
 let telaGiradaManual = false;
