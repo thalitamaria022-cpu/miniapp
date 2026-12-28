@@ -381,6 +381,16 @@
     }
   </style>
  <style>
+   /* Margem de segurança global para não ficar embaixo dos botões do aparelho */
+body {
+  padding-bottom: max(72px, env(safe-area-inset-bottom)) !important;
+}
+
+#listaEpisodios,
+.modal-content,
+.overflow-y-auto {
+  padding-bottom: max(72px, env(safe-area-inset-bottom)) !important;
+}
   html, body, #app, .bg-gray-950, .bg-slate-950, [class*="bg-[#0b0d14]"] {
     background-color: #000000 !important;
   }
