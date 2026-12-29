@@ -1431,86 +1431,85 @@ videoEl.load();
         btn.onclick = () => tocarEpisodio(0, 0);
       }
     }
-    function detectarTemporadaMonotonica(episodios) {
+   function detectarTemporadaMonotonica(episodios) {
   let tempAtual = 1;
+  let ultimoNum = null;
+
   return (episodios || []).map((ep, idx) => {
     const titulo = String(ep.titulo || ep.titulo_ep || '');
-    const matchTag = titulo.match(/\bT(\d+)\b/i) || titulo.match(/temp(?:orada)?\s*(\d+)/i);
+    const matchTag =
+      titulo.match(/\bT0?(\d+)\b/i) ||
+      titulo.match(/temporada\s*0?(\d+)/i);
     const numEp = Number(ep.numero ?? ep.episodio ?? 0);
     const tempDb = Number(ep.temporada || 0);
 
     let candidata = tempAtual;
+
     if (matchTag) {
       candidata = Math.max(tempAtual, Number(matchTag[1]));
     } else if (tempDb > tempAtual) {
       candidata = tempDb;
-    } else if (idx > 0 && numEp === 1) {
+    } else if (
+      idx > 0 &&
+      numEp === 1 &&
+      ultimoNum !== null &&
+      ultimoNum > 1
+    ) {
       candidata = tempAtual + 1;
     }
+
     tempAtual = candidata;
-    return { ...ep, _temp: tempAtual };
+    if (!Number.isNaN(numEp) && numEp > 0) {
+      ultimoNum = numEp;
+    }
+
+    return { ...ep, _temp: tempAtual, indiceOriginal: idx };
   });
 }
-    function renderAbasTemporadaNoModal(episodios) {
+
+function renderAbasTemporadaNoModal(episodios, temporadaAtiva, onSelecionar) {
   const barra = document.getElementById('containerTemporadas');
-  const listaEl = document.getElementById('mEpsList');
-  if (!barra || !listaEl) return;
+  if (!barra) return;
 
-  const eps = Array.isArray(episodios) ? episodios : [];
-  if (eps.length === 0) {
-    barra.classList.add('hidden');
-    barra.innerHTML = '';
-    return;
-  }
+  const lista = detectarTemporadaMonotonica(episodios || []);
+  const temps = [...new Set(lista.map((e) => e._temp))].sort((a, b) => a - b);
 
-  const lista = detectarTemporadaMonotonica(eps);
-  const temps = [...new Set(lista.map(e => e._temp))].sort((a, b) => a - b);
-
-  // Só mostra se tiver mais de 1 temporada
   if (temps.length <= 1) {
     barra.classList.add('hidden');
     barra.innerHTML = '';
     return;
   }
 
-  barra.classList.remove('hidden');
-  barra.innerHTML = temps.map((t, i) => `
-    <button type="button" data-temp="${t}"
-      class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border ${
-        i === 0
-          ? 'bg-amber-500 text-black border-amber-500'
-          : 'bg-transparent text-amber-400 border-amber-500/60'
-      }">
-      Temporada ${t}
-    </button>
-  `).join('');
+  const ativa = temps.includes(Number(temporadaAtiva))
+    ? Number(temporadaAtiva)
+    : temps[0];
 
-  temps.forEach(t => {
-    const primeiro = lista.find(e => e._temp === t);
-    const epId = primeiro && (primeiro.id ?? primeiro.episodio);
-    if (epId != null) {
-      const card = listaEl.querySelector(`[data-ep-id="${epId}"]`);
-      if (card) card.dataset.tempAnchor = String(t);
-    }
-  });
+  barra.classList.remove('hidden');
+  barra.innerHTML = temps
+    .map((t) => {
+      const isAtiva = t === ativa;
+      return `
+        <button type="button" data-temp="${t}"
+          class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border ${
+            isAtiva
+              ? 'bg-amber-500 text-black border-amber-500'
+              : 'bg-transparent text-amber-400 border-amber-500/60'
+          }">
+          Temporada ${t}
+        </button>
+      `;
+    })
+    .join('');
 
   barra.onclick = (ev) => {
     const btn = ev.target.closest('button[data-temp]');
     if (!btn) return;
-    const t = btn.dataset.temp;
-    barra.querySelectorAll('button[data-temp]').forEach(b => {
-      const ativo = b.dataset.temp === t;
-      b.className = `px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border ${
-        ativo
-          ? 'bg-amber-500 text-black border-amber-500'
-          : 'bg-transparent text-amber-400 border-amber-500/60'
-      }`;
-    });
-    const alvo = listaEl.querySelector(`[data-temp-anchor="${t}"]`);
-    if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const escolhida = Number(btn.dataset.temp);
+    if (typeof onSelecionar === 'function') {
+      onSelecionar(escolhida);
+    }
   };
 }
-
     function renderizarListaEpisodios() {
       const lista = document.getElementById("mEpsList");
       lista.innerHTML = "";
@@ -1519,11 +1518,26 @@ videoEl.load();
       const ehFilme = checarSeEhFilme(serieAberta);
       const temporadasDisponiveis = obterTemporadasDaSerie(serieAberta);
 
-     const todosComTemp = detectarTemporadaMonotonica(todosEps).map((ep, idx) => ({
-  ...ep,
-  indiceOriginal: idx
-}));
-const epsFiltrados = ehFilme ? [] : todosComTemp;
+     const todosComTemp = detectarTemporadaMonotonica(todosEps);
+  const tempsDisponiveis = [...new Set(todosComTemp.map((e) => e._temp))].sort((a, b) => a - b);
+
+  const barra = document.getElementById('containerTemporadas');
+  if (ehFilme || tempsDisponiveis.length <= 1) {
+    if (barra) {
+      barra.classList.add('hidden');
+      barra.innerHTML = '';
+    }
+  }
+
+  if (!tempsDisponiveis.includes(Number(temporadaSelecionada))) {
+    temporadaSelecionada = tempsDisponiveis[0] || 1;
+  }
+
+  const epsFiltrados = ehFilme
+    ? []
+    : tempsDisponiveis.length > 1
+      ? todosComTemp.filter((ep) => ep._temp === Number(temporadaSelecionada))
+      : todosComTemp;
 
       if (epsFiltrados.length === 0) {
         lista.innerHTML = "<p class='text-center text-gray-500 text-xs py-4'>Nenhum conteúdo publicado.</p>";
