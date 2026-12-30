@@ -1513,6 +1513,7 @@ function renderAbasTemporadaNoModal(episodios, temporadaAtiva, onSelecionar) {
     function renderizarListaEpisodios() {
       const lista = document.getElementById("mEpsList");
       lista.innerHTML = "";
+      lista.scrollTop = 0;
 
       const todosEps = serieAberta?.episodios || [];
       const ehFilme = checarSeEhFilme(serieAberta);
@@ -1522,6 +1523,7 @@ function renderAbasTemporadaNoModal(episodios, temporadaAtiva, onSelecionar) {
   const tempsDisponiveis = [...new Set(todosComTemp.map((e) => e._temp))].sort((a, b) => a - b);
 
   const barra = document.getElementById('containerTemporadas');
+      if (barra) barra.scrollLeft = 0;
   if (ehFilme || tempsDisponiveis.length <= 1) {
     if (barra) {
       barra.classList.add('hidden');
