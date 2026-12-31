@@ -927,10 +927,9 @@ setInterval(mostrarIdFlutuante, 360000);
     }
 
     function pularTempo(segundos) {
-      if (!videoEl || isNaN(videoEl.duration)) return;
-      const salto = Number(segundos) || 0;
-  videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + salto));
-      acionarInteracaoTela();
+      const valor = Number(segundos);
+  const salto = Number.isFinite(valor) ? valor : -10;
+  videoEl.currentTime = Math.max(0, Math.min(videoEl.duration || Infinity, videoEl.currentTime + salto));
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
 // Duplo clique/toque unificado no container do vídeo
