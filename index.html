@@ -1655,17 +1655,19 @@ function renderAbasTemporadaNoModal(episodios, temporadaAtiva, onSelecionar) {
               xhr.setRequestHeader('Sec-Fetch-Mode', 'cors');
             }
           });
-          hls.loadSource(videoUrl);
-          hls.attachMedia(videoEl);
-          hls.on(Hls.Events.MANIFEST_PARSED, function () {
-            if (retomarSegundo > 5) videoEl.currentTime = retomarSegundo;
-            videoEl.play().catch(() => {});
-          });
-          window.hlsPlayer = hls;
-        } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
-          videoEl.src = videoUrl;
-          if (retomarSegundo > 5) videoEl.currentTime = retomarSegundo;
-          videoEl.play().catch(() => {});
+         videoEl.preload = "metadata";
+  hls.loadSource(videoUrl);
+  hls.attachMedia(videoEl);
+  hls.once(Hls.Events.MANIFEST_PARSED, function () {
+    if (retomarSegundo > 5) videoEl.currentTime = retomarSegundo;
+    videoEl.play().catch(() => {});
+  });
+  window.hlsPlayer = hls;
+} else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
+  videoEl.preload = "metadata";
+  videoEl.src = videoUrl;
+  if (retomarSegundo > 5) videoEl.currentTime = retomarSegundo;
+  videoEl.play().catch(() => {});
         }
       } else {
         document.getElementById("playerSrc").src = videoUrl;
