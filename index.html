@@ -1009,6 +1009,7 @@ setInterval(mostrarIdFlutuante, 360000);
           document.getElementById("overlayEpisodio").classList.add("oculto");
           document.getElementById("controlesNetflix").classList.add("oculto");
           if (isFullscreen) {
+            if (document.getElementById("btnGirarTela")) document.getElementById("btnGirarTela").classList.add("oculto");
             document.getElementById("btnSairFullscreen").classList.add("oculto");
           }
         }, 3000);
