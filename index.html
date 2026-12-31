@@ -928,7 +928,8 @@ setInterval(mostrarIdFlutuante, 360000);
 
     function pularTempo(segundos) {
       if (!videoEl || isNaN(videoEl.duration)) return;
-      videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + segundos));
+      const salto = Number(segundos) || 0;
+  videoEl.currentTime = Math.max(0, Math.min(videoEl.duration, videoEl.currentTime + salto));
       acionarInteracaoTela();
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred("light");
     }
