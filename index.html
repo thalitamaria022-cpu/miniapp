@@ -488,7 +488,7 @@ video::-webkit-media-controls-fullscreen-button {
         <div class="w-1.5 h-3.5 bg-amber-500 rounded-full"></div>
         <h3 class="text-xs font-bold uppercase text-amber-400 tracking-wider">Top 10 Mais Assistidas</h3>
       </div>
-      <div id="listaTop10" class="flex gap-3 overflow-x-auto hide-scrollbar pb-2"></div>
+      <div class="relative"><button type="button" onclick="rolarCarrossel('listaTop10', -1)" aria-label="Ver anteriores" class="hidden md:flex items-center justify-center absolute left-1 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/80 text-white text-xl">‹</button><div id="listaTop10" class="flex gap-3 overflow-x-auto hide-scrollbar pb-2"></div><button type="button" onclick="rolarCarrossel('listaTop10', 1)" aria-label="Ver próximos" class="hidden md:flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/80 text-white text-xl">›</button></div>
     </section>
 
     <!-- Continuar Assistindo -->
@@ -497,7 +497,7 @@ video::-webkit-media-controls-fullscreen-button {
         <div class="w-1.5 h-3.5 bg-amber-500 rounded-full"></div>
         <h3 class="text-xs font-bold uppercase text-amber-400 tracking-wider">Continuar Assistindo</h3>
       </div>
-      <div id="gridContinuar" class="flex gap-3 overflow-x-auto hide-scrollbar pb-1"></div>
+      <div class="relative"><button type="button" onclick="rolarCarrossel('gridContinuar', -1)" aria-label="Ver anteriores" class="hidden md:flex items-center justify-center absolute left-1 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/80 text-white text-xl">‹</button><div id="gridContinuar" class="flex gap-3 overflow-x-auto hide-scrollbar pb-1"></div><button type="button" onclick="rolarCarrossel('gridContinuar', 1)" aria-label="Ver próximos" class="hidden md:flex items-center justify-center absolute right-1 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-black/80 text-white text-xl">›</button></div>
     </section>
 
     <!-- Contador e Título -->
@@ -1881,6 +1881,7 @@ let telaGiradaManual = false;
     iniciarCicloIdFlutuante();
 
     buscarCatalogo();
+    function rolarCarrossel(id, direcao) { const el = document.getElementById(id); if (el) el.scrollBy({ left: direcao * Math.max(300, el.clientWidth * 0.8), behavior: 'smooth' }); }
   </script>
 </body>
 </html>
