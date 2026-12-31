@@ -1650,19 +1650,34 @@ function renderAbasTemporadaNoModal(episodios, temporadaAtiva, onSelecionar) {
           if (window.hlsPlayer) {
             window.hlsPlayer.destroy();
           }
-          const hls = new Hls({
-            xhrSetup: function (xhr, url) {
-              xhr.setRequestHeader('Sec-Fetch-Mode', 'cors');
-            }
-          });
-         videoEl.preload = "metadata";
-  hls.loadSource(videoUrl);
-  hls.attachMedia(videoEl);
-  hls.once(Hls.Events.MANIFEST_PARSED, function () {
-    if (retomarSegundo > 5) videoEl.currentTime = retomarSegundo;
-    videoEl.play().catch(() => {});
-  });
-  window.hlsPlayer = hls;
+         const hls = new Hls({
+  xhrSetup: function (xhr, url) {
+    xhr.setRequestHeader('Sec-Fetch-Mode', 'cors');
+  },
+  enableWorker: true,
+  capLevelToPlayerSize: true,
+  maxBufferLength: 20,
+  maxMaxBufferLength: 40,
+  fragLoadingTimeOut: 15000,
+  manifestLoadingTimeOut: 12000
+});
+videoEl.playsInline = true;
+videoEl.preload = "metadata";
+hls.loadSource(videoUrl);
+hls.attachMedia(videoEl);
+let manifestAplicado = false;
+hls.on(Hls.Events.MANIFEST_PARSED, function () {
+  if (manifestAplicado) return;
+  manifestAplicado = true;
+  if (retomarSegundo > 5) videoEl.currentTime = retomarSegundo;
+  videoEl.play().catch(() => {});
+});
+hls.on(Hls.Events.ERROR, function (event, data) {
+  if (!data || !data.fatal) return;
+  if (data.type === Hls.ErrorTypes.NETWORK_ERROR) hls.startLoad();
+  else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) hls.recoverMediaError();
+});
+window.hlsPlayer = hls;
 } else if (videoEl.canPlayType('application/vnd.apple.mpegurl')) {
   videoEl.preload = "metadata";
   videoEl.src = videoUrl;
