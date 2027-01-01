@@ -629,26 +629,97 @@ video::-webkit-media-controls-fullscreen-button {
     </div>
   </div>
 
-  <!-- Modal Limite de Vagas / Acesso Bloqueado -->
-  <div id="modalLimiteVagas" class="fixed inset-0 z-[100001] bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-[#141724] border border-amber-500/40 rounded-2xl p-5 max-w-sm w-full text-center shadow-2xl">
-      <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-amber-500/20 border border-amber-500/40 flex items-center justify-center text-amber-400 text-2xl shadow-inner">
-        <i class="fa-solid fa-shield-halved"></i>
-      </div>
-      <h3 class="text-base font-black text-white tracking-wide" id="tituloModalBloqueio">Acesso Exclusivo VIP!</h3>
-      <p class="text-xs text-gray-300 mt-2 leading-relaxed" id="descModalBloqueio">
-        Este conteúdo ou episódio é restrito para assinantes autorizados. Torne-se VIP para ter acesso ilimitado com máxima velocidade!
-      </p>
-      <div class="mt-5 flex flex-col gap-2">
-        <button onclick="abrirVip()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-black font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-lg active:scale-95 transition">
-          <i class="fa-solid fa-crown"></i> QUERO SER VIP AGORA
-        </button>
-        <button onclick="fecharModalLimite()" class="w-full py-2 rounded-xl bg-gray-800/80 hover:bg-gray-800 text-gray-300 font-bold text-xs active:scale-95 transition">
-          Fechar
-        </button>
-      </div>
+<!-- Modal VIP (estética dark + âmbar da 1ª referência) -->
+<div id="nv-vip-modal" class="nv-modal-backdrop" style="display:none;" role="dialog" aria-modal="true">
+  <div class="nv-modal-card">
+    <div class="nv-modal-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/>
+      </svg>
     </div>
+    <h3 class="nv-modal-title">Acesso VIP Necessário</h3>
+    <p class="nv-modal-text">
+      Este episódio só está liberado para assinantes Oficiais. Assine o plano Vip para liberar.
+    </p>
+    <button type="button" id="nv-vip-cta" onclick="abrirVip()" class="nv-btn-primary">
+  &#9813; QUERO SER VIP AGORA
+</button>
+<button type="button" id="nv-vip-close" onclick="fecharModalLimite()" class="nv-btn-secondary">
+  Fechar
+</button>
   </div>
+</div>
+
+<style>
+.nv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(4px);
+}
+.nv-modal-card {
+  width: 100%;
+  max-width: 380px;
+  background: #141210;
+  border: 1px solid rgba(245, 158, 11, 0.28);
+  border-radius: 18px;
+  padding: 26px 22px 22px;
+  text-align: center;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+.nv-modal-icon {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(245, 158, 11, 0.14);
+  color: #f59e0b;
+}
+.nv-modal-title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f9fafb;
+}
+.nv-modal-text {
+  margin: 0 0 22px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d1d5db;
+}
+.nv-btn-primary {
+  width: 100%;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #f59e0b;
+  color: #111827;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.nv-btn-secondary {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: #262930;
+  color: #e5e7eb;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
 
   <script>
     const tg = window.Telegram?.WebApp;
@@ -855,31 +926,37 @@ setInterval(mostrarIdFlutuante, 360000);
     });
 
     videoEl.addEventListener("error", () => {
-      document.getElementById("tituloModalBloqueio").innerText = "Acesso Negado (403)";
-      document.getElementById("descModalBloqueio").innerText = "Este link só pode ser reproduzido por assinantes oficiais dentro do Mini App. Assine o plano VIP para liberar.";
-      document.getElementById("modalLimiteVagas").classList.remove("hidden");
-      document.getElementById("modalLimiteVagas").classList.add("flex");
-      if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
-    });
+  const modal = document.getElementById("nv-vip-modal");
+  const titulo = modal?.querySelector(".nv-modal-title");
+  const texto = modal?.querySelector(".nv-modal-text");
 
-    function fecharModalLimite() {
-      const modal = document.getElementById("modalLimiteVagas");
-      modal.classList.add("hidden");
-      modal.classList.remove("flex");
-    }
+  if (titulo) titulo.innerText = "Acesso Negado (403)";
+  if (texto) {
+    texto.innerText =
+      "Este episódio só está liberado para assinantes Oficiais. Assine o plano Vip para liberar.";
+  }
+  if (modal) modal.style.display = "flex";
 
-    function gerenciarRetorno() {
-      const modalLimite = document.getElementById("modalLimiteVagas");
-      if (modalLimite && !modalLimite.classList.contains("hidden")) {
-        fecharModalLimite();
-        return;
-      }
-      if (isFullscreen) {
-        alternarTelaCheia();
-      } else {
-        fecharModal();
-      }
-    }
+  if (tg?.HapticFeedback) tg.HapticFeedback.notificationOccurred("warning");
+});
+
+function fecharModalLimite() {
+  const modal = document.getElementById("nv-vip-modal");
+  if (modal) modal.style.display = "none";
+}
+
+function gerenciarRetorno() {
+  const modal = document.getElementById("nv-vip-modal");
+  if (modal && modal.style.display !== "none" && getComputedStyle(modal).display !== "none") {
+    fecharModalLimite();
+    return;
+  }
+  if (isFullscreen) {
+    alternarTelaCheia();
+  } else {
+    fecharModal();
+  }
+}
 
     videoEl.addEventListener("timeupdate", () => {
       if (serieAberta && indiceEpAtual >= 0 && videoEl.currentTime > 2) {
